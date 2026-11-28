@@ -214,6 +214,28 @@ import Foundation
         #expect(s.boards.isEmpty)
     }
 
+    @Test func reorderingPhases() throws {
+        let (s, dir) = try make()
+        let main = s.selected
+        s.addPhase("P1"); let p1 = s.selected
+        s.add(Board(name: "Autre")); let other = s.selected; s.addPhase("Q"); let q = s.selected   // between the siblings in `boards`
+        s.selected = main; s.addPhase("P2"); let p2 = s.selected
+        s.addPhase("P3"); let p3 = s.selected
+
+        s.movePhase(p1, to: p3)   // rightwards: takes the target's place
+        #expect(s.phases.map(\.id) == [p2, p3, p1] && s.toast?.text == "Phase « P1 » déplacée")
+        s.movePhase(p1, to: p2)   // leftwards
+        #expect(s.phases.map(\.id) == [p1, p2, p3] && s.selected == p3)
+        s.movePhase(p3, to: p1)
+        #expect(try saved(dir).boards.filter { $0.parent == main }.map(\.id) == [p3, p1, p2])
+
+        let before = s.boards.map(\.id)
+        s.movePhase(p1, to: p1); s.movePhase(p1, to: q); s.movePhase(p1, to: main); s.movePhase(main, to: other)
+        s.movePhase(UUID(), to: p1); s.movePhase(p1, to: UUID())
+        #expect(s.boards.map(\.id) == before)   // only a phase, onto a sibling
+        #expect(s.topBoards.map(\.id) == [main, other])
+    }
+
     // MARK: derived lists
 
     @Test func movePhasesTagsAgents() throws {

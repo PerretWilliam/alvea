@@ -13,7 +13,8 @@
 - **Native SwiftUI** app for macOS 26+: tabs, drag & drop, search, filters, tags, priorities and due dates.
 - **Multiple boards** with custom columns and colors, plus ready-made **templates**. Delete them all and you get a welcome page.
 - **Manual card order**: drag cards to rank them within a column (top = do first). AI clients read and set the order too (`position`, `reorder_cards`).
-- **Phases**: split a board into sub-boards (e.g. the phases of a project), each with its own columns and cards.
+- **Phases**: split a board into sub-boards (e.g. the phases of a project), each with its own columns and cards; drag to reorder them.
+- **Due list**: the calendar button lists every unfinished dated card across open boards (late, today, next 7 days, later); click one to open it.
 - **Import** a board from JSON; **export** it as JSON, CSV (opens in Excel) or Markdown.
 - **Plain JSON storage** in a folder you choose (Projets menu → *Dossier des données…*; default `~/Library/Application Support/Kanban`). If the folder already holds a `boards.json`, it is loaded; otherwise your boards are copied there. The app watches the folder and the file, so manual edits, scripts, a synced or dropped-in `boards.json` are picked up live.
 - **AI-ready via MCP**: Kanba runs a local MCP server (nothing else to install), so Claude, Codex, Cursor, Gemini… can read your boards and propose changes. Assign cards to AIs (several allowed) with the model and effort level.

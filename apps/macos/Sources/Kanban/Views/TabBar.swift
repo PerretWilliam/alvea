@@ -4,15 +4,25 @@ import SwiftUI
 struct PhaseBar: View {
     let root: Board, phases: [Board], selected: UUID
     let onSelect: (UUID) -> Void, onRename: (Board) -> Void, onDelete: (Board) -> Void, onNew: () -> Void
+    let onMove: (_ phase: UUID, _ to: UUID) -> Void
 
     var body: some View {
         HStack(spacing: 6) {
             chip(root, label: "Général")
-            ForEach(phases) { p in
-                chip(p, label: p.name).contextMenu {
-                    Button("Renommer…") { onRename(p) }
-                    Button("Supprimer la phase", role: .destructive) { onDelete(p) }
-                }
+            ForEach(Array(phases.enumerated()), id: \.element.id) { i, p in
+                chip(p, label: p.name)
+                    .draggable(p.id.uuidString)
+                    .dropDestination(for: String.self) { ids, _ in
+                        guard let id = ids.first.flatMap(UUID.init), phases.contains(where: { $0.id == id }) else { return false }
+                        onMove(id, p.id); return true
+                    }
+                    .contextMenu {
+                        Button("Renommer…") { onRename(p) }
+                        Button("Déplacer à gauche") { onMove(p.id, phases[i - 1].id) }.disabled(i == 0)
+                        Button("Déplacer à droite") { onMove(p.id, phases[i + 1].id) }.disabled(i == phases.count - 1)
+                        Divider()
+                        Button("Supprimer la phase", role: .destructive) { onDelete(p) }
+                    }
             }
             Button(action: onNew) { Label("Phase", systemImage: "plus").font(.inter(11)) }
                 .buttonStyle(.borderless).foregroundStyle(.secondary).help("Nouvelle phase")

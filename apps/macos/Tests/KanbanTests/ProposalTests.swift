@@ -103,6 +103,20 @@ import Foundation
         #expect(applyAll(ch, [b2]).count == 1 && applyAll(ch, [board(1, "One"), b2])[1].cards.isEmpty && applyAll(ch, [b1])[0].cards.count == 1)
     }
 
+    @Test func phaseOrder() {
+        func phase(_ n: Int, _ name: String, of parent: Int = 101) -> Board { var b = board(n, name); b.parent = id(parent); return b }
+        let base = [board(1, "Main"), phase(2, "A"), board(9, "Other"), phase(3, "B")]
+        let new = [base[0], phase(4, "C"), base[3], base[2], base[1]]   // C added first, then B, A
+        let ch = Proposal.diff(base, new)
+        #expect(ch.map(\.title) == ["Tableau « C »", "Ordre des phases"] && ch[1].scope == "Main")
+        #expect(ch[1].lines[0].old == "1. A\n2. B" && ch[1].lines[0].new == "1. C\n2. B\n3. A")
+        #expect(applyAll(ch, base).map(\.name) == ["Main", "C", "Other", "B", "A"])
+        // The user renamed a phase and added one meanwhile: both survive, the new one goes after.
+        var live = base; live[1].name = "A2"; live.append(phase(5, "D"))
+        #expect(applyAll([ch[1]], live).map(\.name) == ["Main", "B", "Other", "A2", "D"])
+        #expect(Proposal.diff(base, base + [phase(4, "C")]).map(\.title) == ["Tableau « C »"])   // appended: no order change
+    }
+
     @Test func orderWithinColumn() {
         let cs = [card(1, "one", "a"), card(2, "two", "a"), card(3, "three", "b"), card(4, "four", "a")]
         let b = board(1, cards: cs)

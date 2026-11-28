@@ -105,7 +105,8 @@ extension Workspace {
         case "get_boards": return try getBoards(a)
         case "add_cards", "update_cards":   // batch: each item takes the single tool's arguments (top-level ones like `board` are defaults); all or nothing
             let one = String(name.dropLast()), base = a.filter { $0.key != "cards" }
-            let r = try (a["cards"] as? [[String: Any]] ?? []).map { try call(one, base.merging($0) { $1 }) }
+            guard let items = a["cards"] as? [[String: Any]], !items.isEmpty else { throw MCPError("\(name): `cards` must be a non-empty array of objects") }   // else "0 cards updated" looked like success
+            let r = try items.map { try call(one, base.merging($0) { $1 }) }
             return one == "add_card" ? "[" + r.joined(separator: ",") + "]" : "\(r.count) cards updated"   // add: [{"id":…},…]
         case "add_card":
             let bi = try boardIndex(board), c = try makeCard(a, boards[bi])
@@ -167,6 +168,12 @@ extension Workspace {
             let bi = try boardIndex(a["board"] as? String ?? "")
             if let n = a["name"] as? String { boards[bi].name = n }
             if let c = a["closed"] as? Bool { boards[bi].closed = c ? true : nil }
+            if let p = a["position"] as? Int {   // 1-based rank among the phases of its parent (their order in `boards`)
+                guard let parent = boards[bi].parent else { throw MCPError("position only applies to phases (boards with a parent)") }
+                let siblings = boards.indices.filter { boards[$0].parent == parent }
+                let target = siblings[min(max(p, 1), siblings.count) - 1]
+                boards.insert(boards.remove(at: bi), at: target)
+            }
             return "ok"
         case "select_board":   // UI state, not data: applied at once
             select = boards[try boardIndex(a["board"] as? String ?? "")].id; return "ok"

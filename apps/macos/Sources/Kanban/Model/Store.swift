@@ -275,6 +275,16 @@ struct MoveTarget: Identifiable {
         notify("Tableau renommé « \(name) »")
     }
 
+    /// Moves a phase to the place of one of its siblings (phase order = their order in `boards`).
+    func movePhase(_ id: UUID, to target: UUID) {
+        guard let i = boards.firstIndex(where: { $0.id == id }), let j = boards.firstIndex(where: { $0.id == target }),
+              i != j, let parent = boards[i].parent, boards[j].parent == parent else { return }
+        var b = boards
+        b.insert(b.remove(at: i), at: j)
+        boards = b
+        notify("Phase « \(b[j].name) » déplacée")
+    }
+
     /// Closing a tab only hides it (and its phases): it stays in the Projets menu, `open` brings it back.
     func close(_ id: UUID) {
         guard let i = boards.firstIndex(where: { $0.id == id }) else { return }

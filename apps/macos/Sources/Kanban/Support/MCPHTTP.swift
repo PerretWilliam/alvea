@@ -17,11 +17,20 @@ import Foundation
     private func listen(_ port: UInt16) {
         let params = NWParameters.tcp
         params.requiredInterfaceType = .loopback
-        guard let p = NWEndpoint.Port(rawValue: port), let l = try? NWListener(using: params, on: p) else { return }
-        l.stateUpdateHandler = { if case .failed(let e) = $0 { FileHandle.standardError.write(Data("Kanba MCP: port \(port): \(e)\n".utf8)) } }   // e.g. another Kanba already listens
+        guard let p = NWEndpoint.Port(rawValue: port) else { return }
+        guard let l = try? NWListener(using: params, on: p) else { return retry(port) }
+        l.stateUpdateHandler = { if case .failed(let e) = $0 {   // e.g. the previous Kanba still holds the port while quitting
+            FileHandle.standardError.write(Data("Kanba MCP: port \(port): \(e)\n".utf8))
+            Task { @MainActor in self.listener?.cancel(); self.retry(port) } } }
         l.newConnectionHandler = { c in Task { @MainActor in self.serve(c, Data()) } }
         l.start(queue: .main)
         listener = l
+    }
+
+    // ponytail: fixed 2 s retry forever; add a cap/backoff if it ever spams
+    private func retry(_ port: UInt16) {
+        listener = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.listen(port) }
     }
 
     /// Reads until the request is complete, answers, closes.

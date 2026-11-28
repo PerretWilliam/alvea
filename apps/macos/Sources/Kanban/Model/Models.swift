@@ -31,6 +31,9 @@ struct Board: Identifiable, Codable {
     var closed: Bool?   // hidden from the tabs (still listed in the Projets menu); nil = open
     var parent: UUID?   // set = a phase (sub-board) of that board; its own columns and cards
 
+    /// The last column means "done" (a board with a single column has none).
+    func isDone(_ column: String) -> Bool { columns.count > 1 && columns.last?.id == column }
+
     // Fixed ids so cards saved before columns became dynamic ("todo"/"doing"/"done") still match.
     static let defaultColumns = [Column(id: "todo", name: "À faire", color: .gray),
                                  Column(id: "doing", name: "En cours", color: .blue),

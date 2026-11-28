@@ -34,6 +34,8 @@ struct MCPToolsTests {
         _ = try run(&w, "update_cards", ["cards": [["card_id": id, "title": "A"]]])
         #expect(w.boards[0].cards.contains { $0.title == "A" })
         fails(&w, "update_cards", ["cards": [["card_id": id, "title": "X"], ["card_id": "nope"]]], "card not found")
+        fails(&w, "update_cards", ["card_id": id, "title": "X"], "non-empty array")
+        fails(&w, "add_cards", ["cards": []], "non-empty array")
     }
 
     @Test func lookups() throws {
@@ -163,6 +165,12 @@ struct MCPToolsTests {
         _ = try run(&w, "update_board", ["board": "Other", "name": "Renamed", "closed": true]); #expect(w.boards[1].name == "Renamed" && w.boards[1].closed == true)
         _ = try run(&w, "update_board", ["board": "Renamed", "closed": false]); #expect(w.boards[1].closed == nil)
         _ = try run(&w, "update_board", ["board": "Renamed"])
+        fails(&w, "update_board", ["board": "Renamed", "position": 1], "only applies to phases")
+        let phases = { (w: Workspace) in w.boards.filter { $0.parent == w.boards[0].id }.map(\.name) }
+        let before = phases(w), moved = before.last!, rest = Array(before.dropLast())
+        _ = try run(&w, "update_board", ["board": moved, "position": 1]); #expect(phases(w) == [moved] + rest)
+        _ = try run(&w, "update_board", ["board": moved, "position": 99]); #expect(phases(w) == before)   // clamped
+        _ = try run(&w, "update_board", ["board": moved, "position": 0]); #expect(phases(w) == [moved] + rest && w.boards[0].name == "Main")
         _ = try run(&w, "delete_board", ["board": "Main"])   // takes its phases with it
         #expect(w.boards.map(\.name) == ["Renamed", "T", "C"])
     }

@@ -7,6 +7,8 @@ struct ContentView: View {
     @FocusState private var searchFocused: Bool
     @State private var cardToDelete: Card?
     @State private var showFilter = false
+    @State private var showAgenda = false
+    @State private var jumpTo: UUID?    // card to open once the tab switch (agenda) has happened
     // Custom drag (system drag-and-drop keeps a "flying" preview for ~0.5s after release)
     @State private var dragging: Card?
     @State private var dragPoint = CGPoint.zero
@@ -16,7 +18,7 @@ struct ContentView: View {
     @State private var confirmDelete = false
 
     private var board: Board { store.board }
-    private func isDone(_ columnID: String) -> Bool { board.columns.count > 1 && board.columns.last?.id == columnID }
+    private func isDone(_ columnID: String) -> Bool { board.isDone(columnID) }
 
     enum Sheet: Identifiable {
         case edit(Card), new, review, name(title: String, text: String, apply: (String) -> Void)
@@ -71,7 +73,7 @@ struct ContentView: View {
             .confirmationDialog("Supprimer \(board.parent == nil ? "le tableau" : "la phase") « \(board.name) » ?", isPresented: $confirmDelete) {
                 Button("Supprimer", role: .destructive) { store.remove(store.selected) }
             } message: { Text(board.parent == nil && !store.phases.isEmpty ? "Ses phases, colonnes et cartes seront supprimées." : "Ses colonnes et ses cartes seront supprimées.") }
-            .onChange(of: store.selected) { detailID = nil }
+            .onChange(of: store.selected) { detailID = jumpTo; jumpTo = nil }
     }
 
     /// "N to review" pill: opens the diff of what an AI client proposed.
@@ -115,7 +117,8 @@ struct ContentView: View {
                          onSelect: { store.selected = $0 },
                          onRename: { b in sheet = .name(title: "Renommer la phase", text: b.name) { store.rename(b.id, $0) } },
                          onDelete: { store.remove($0.id) },
-                         onNew: { sheet = .name(title: "Nouvelle phase", text: "") { store.addPhase($0) } })
+                         onNew: { sheet = .name(title: "Nouvelle phase", text: "") { store.addPhase($0) } },
+                         onMove: { store.movePhase($0, to: $1) })
             }
             // The card panel sits beside the columns (they shrink) so no column is ever hidden under it.
             HStack(alignment: .top, spacing: 0) {
@@ -202,6 +205,9 @@ struct ContentView: View {
                 .popover(isPresented: $showFilter, arrowEdge: .bottom) {
                     FilterPanel(filter: $store.filter.priority, tag: $store.filter.tag, agent: $store.filter.agent, tags: store.allTags, agents: store.allAgents)
                 }
+            Button { showAgenda = true } label: { bar("calendar") }
+                .help("Échéances").disabled(store.topBoards.isEmpty)
+                .popover(isPresented: $showAgenda, arrowEdge: .bottom) { AgendaPanel(boards: store.boards, onOpen: open) }
             Menu {
                 ForEach(BoardIO.Format.allCases, id: \.self) { f in Button("Exporter en \(f.label)…") { BoardIO.export(board, as: f) } }
             } label: { bar("square.and.arrow.up") }
@@ -211,6 +217,11 @@ struct ContentView: View {
             Button { sheet = .edit(Card(status: board.columns[0].id)) } label: { bar("plus", .accentColor) }
                 .help("Nouvelle carte").keyboardShortcut("n").disabled(store.topBoards.isEmpty)
         }
+    }
+
+    private func open(_ item: Agenda.Item) {
+        showAgenda = false
+        if item.board == store.selected { detailID = item.card.id } else { jumpTo = item.card.id; store.selected = item.board }
     }
 
     private func bar(_ name: String, _ tint: Color = .primary) -> some View {

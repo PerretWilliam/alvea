@@ -28,6 +28,16 @@ struct Change: Identifiable {
 extension Proposal {
     var changes: [Change] { Self.diff(base, boards) }
 
+    /// Puts the elements matching `member` in the order of `ids` (unlisted ones after, keeping their order)
+    /// by reusing their slots in the array, so nothing else moves.
+    static func reorder<T: Identifiable>(_ a: inout [T], _ ids: [T.ID], where member: (T) -> Bool) {
+        let slots = a.indices.filter { member(a[$0]) }
+        let live = slots.map { a[$0] }
+        let first = ids.compactMap { id in live.first { $0.id == id } }
+        let seq = first + live.filter { x in !first.contains { $0.id == x.id } }
+        for (s, x) in zip(slots, seq) { a[s] = x }
+    }
+
     /// Entity-level diff by id. Each change only touches what the AI touched, so edits the user made meanwhile survive.
     static func diff(_ base: [Board], _ new: [Board]) -> [Change] {
         var out: [Change] = []
@@ -149,12 +159,7 @@ extension Proposal {
                 }
                 out.append(Change(kind: .edit, title: "Ordre dans « \(col.name) »", scope: scope,
                                   lines: [.init(label: "Ordre", old: list(oldIDs, ob), new: list(newIDs, nb))], apply: onBoard(nb.id) { b in
-                    // Reuse the column's slots in the array so other columns are untouched; unlisted cards keep their relative order, after.
-                    let slots = b.cards.indices.filter { b.cards[$0].status == col.id }
-                    let live = slots.map { b.cards[$0] }
-                    let first = newIDs.compactMap { id in live.first { $0.id == id } }
-                    let seq = first + live.filter { c in !first.contains { $0.id == c.id } }
-                    for (s, c) in zip(slots, seq) { b.cards[s] = c }
+                    reorder(&b.cards, newIDs) { $0.status == col.id }
                 }))
             }
             for o in ob.cards where !nb.cards.contains(where: { $0.id == o.id }) && !moved.contains(o.id) {
@@ -162,6 +167,18 @@ extension Proposal {
                                   lines: [.init(label: "Colonne", old: colName(ob, o.status), new: nil)],
                                   apply: onBoard(nb.id) { b in b.cards.removeAll { $0.id == o.id } }))
             }
+        }
+        // Phase order = order of the sibling boards in the array. After the loop above, so added phases exist when it applies.
+        for parent in new {
+            let oldIDs = base.filter { $0.parent == parent.id }.map(\.id), newIDs = new.filter { $0.parent == parent.id }.map(\.id)
+            let expected = oldIDs.filter(newIDs.contains) + newIDs.filter { !oldIDs.contains($0) }
+            guard expected != newIDs else { continue }
+            let list: ([UUID], [Board]) -> String = { ids, boards in
+                ids.enumerated().map { n, id in "\(n + 1). \(boards.first { $0.id == id }?.name ?? "?")" }.joined(separator: "\n")
+            }
+            out.append(Change(kind: .edit, title: "Ordre des phases", scope: parent.name,
+                              lines: [.init(label: "Ordre", old: list(oldIDs, base), new: list(newIDs, new))],
+                              apply: { b in reorder(&b, newIDs) { $0.parent == parent.id } }))
         }
         for ob in base where !newIDs.contains(ob.id) {
             out.append(Change(kind: .remove, title: "Tableau « \(ob.name) »",
