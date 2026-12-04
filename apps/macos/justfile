@@ -17,3 +17,10 @@ cover:
 # Re-download the AI logos (Simple Icons) into Sources/Ruche/Model/Logos.swift
 logos:
     tools/fetch-logos.sh
+
+# Build, then install into /Applications (replacing it) and relaunch; no copy is left in the repo
+install: build
+    -pkill -x Ruche; sleep 1
+    rm -rf /Applications/Ruche.app
+    mv Ruche.app /Applications/
+    open /Applications/Ruche.app

@@ -10,7 +10,7 @@ cd apps/macos && swift build       # compile
 just macos build   # build and sign Ruche.app
 ```
 
-Tasks: `just` lists them (`just macos test`, `just macos cover`, `just macos build`).
+Tasks: `just` lists them (`just macos test`, `just macos cover`, `just macos build`, `just macos install` to build into /Applications and relaunch).
 
 Requires macOS 26+ and Swift 6 (the code builds in Swift 5 language mode).
 
