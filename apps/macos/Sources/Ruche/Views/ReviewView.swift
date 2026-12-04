@@ -16,7 +16,7 @@ struct ReviewView: View {
             list
             if let c = open { Divider(); detail(c).transition(.move(edge: .trailing)) }
         }
-        .frame(width: open == nil ? 540 : 900, height: 540).font(.inter(13))
+        .frame(width: open == nil ? 540 : 900, height: 540).font(.sans(13))
         .animation(.snappy(duration: 0.25), value: openID)
         .onChange(of: store.review.isEmpty) { if store.review.isEmpty { dismiss() } }
     }
@@ -26,7 +26,7 @@ struct ReviewView: View {
             HStack(spacing: 10) {
                 ActorIcon(actor: store.proposal?.actor ?? "claude").frame(width: 20, height: 20)
                 Text("\(store.proposal.map { Toast.actorName($0.actor) } ?? "L'IA") propose \(count) modification\(count > 1 ? "s" : "")")
-                    .font(.inter(15, .semibold))
+                    .font(.sans(15, .semibold))
                 Spacer()
             }
             .padding(16)
@@ -49,7 +49,7 @@ struct ReviewView: View {
     private func detail(_ ch: Change) -> some View {
         VStack(spacing: 0) {
             HStack {
-                Text(ch.title).font(.inter(14, .semibold)).lineLimit(2)
+                Text(ch.title).font(.sans(14, .semibold)).lineLimit(2)
                 Spacer()
                 Button { openID = nil } label: { Image(systemName: "xmark").padding(4).contentShape(.rect) }.buttonStyle(.borderless)
             }
@@ -60,7 +60,7 @@ struct ReviewView: View {
                     if !ch.scope.isEmpty { Text(ch.scope).foregroundStyle(.secondary) }
                     ForEach(Array(ch.lines.enumerated()), id: \.offset) { _, l in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(l.label).font(.inter(11, .medium)).foregroundStyle(.secondary).textCase(.uppercase)
+                            Text(l.label).font(.sans(11, .medium)).foregroundStyle(.secondary).textCase(.uppercase)
                             if let o = l.old { full("−", o, .red, markdown: l.label == "Notes") }
                             if let n = l.new { full("+", n, .green, markdown: l.label == "Notes" && n != "(vide)") }
                         }
@@ -94,7 +94,7 @@ struct ReviewView: View {
                 HStack(spacing: 6) {
                     Image(systemName: ch.kind == .add ? "plus.circle.fill" : ch.kind == .remove ? "minus.circle.fill" : "pencil.circle.fill")
                         .foregroundStyle(tint)
-                    Text(ch.title).font(.inter(13, .semibold))
+                    Text(ch.title).font(.sans(13, .semibold))
                     if !ch.scope.isEmpty { Text(ch.scope).foregroundStyle(.secondary) }
                 }
                 ForEach(Array(ch.lines.enumerated()), id: \.offset) { _, l in
@@ -115,7 +115,7 @@ struct ReviewView: View {
     }
 
     private func diffLine(_ sign: String, _ label: String, _ text: String, _ color: Color, inline: Bool = false) -> some View {
-        let body = inline ? Text((try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)).font(.inter(12))
+        let body = inline ? Text((try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)).font(.sans(12))
                           : Text(text).font(.mono(12))
         return (Text("\(sign) \(label): ").font(.mono(12)) + body).foregroundStyle(color).lineLimit(3)
             .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 6).padding(.vertical, 2)

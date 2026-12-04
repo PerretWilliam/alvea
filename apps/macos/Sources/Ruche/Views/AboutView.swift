@@ -14,16 +14,16 @@ struct AboutView: View {
         VStack(spacing: 0) {
             VStack(spacing: 6) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96)
-                Text(name).font(.brand(28)).foregroundStyle(.honeyGradient)
-                Text("Version \(version)").font(.inter(13)).foregroundStyle(.secondary).textSelection(.enabled)
+                Text(name).font(.display(28)).foregroundStyle(.honeyGradient)
+                Text("Version \(version)").font(.sans(13)).foregroundStyle(.secondary).textSelection(.enabled)
                 Text("La ruche de tes agents IA : ils proposent, tu valides.")
-                    .font(.inter(13)).foregroundStyle(.secondary).padding(.top, 2)
+                    .font(.sans(13)).foregroundStyle(.secondary).padding(.top, 2)
                 HStack(spacing: 16) {
                     Link("GitHub", destination: GitHub.url(repo))
                     Link("Versions", destination: URL(string: "https://github.com/\(repo)/releases")!)
                     Link("Signaler un problème", destination: URL(string: "https://github.com/\(repo)/issues/new")!)
                 }
-                .font(.inter(12)).padding(.top, 6)
+                .font(.sans(12)).padding(.top, 6)
                 Text("Serveur MCP : http://localhost:\(String(MCPHTTP.port))/mcp")
                     .font(.system(size: 11, design: .monospaced)).foregroundStyle(.tertiary).textSelection(.enabled).padding(.top, 2)
             }
@@ -34,7 +34,7 @@ struct AboutView: View {
                     .frame(maxWidth: .infinity, alignment: .leading).padding(20)
             }
         }
-        .font(.inter(13))
+        .font(.sans(13))
         .frame(width: 460, height: 560)
     }
 }

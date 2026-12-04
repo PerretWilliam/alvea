@@ -13,11 +13,11 @@ struct EditView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(isNew ? "Nouvelle carte" : "Modifier la carte").font(.inter(17, .semibold))
+            Text(isNew ? "Nouvelle carte" : "Modifier la carte").font(.sans(17, .semibold))
             field("Titre") { TextField("", text: $card.title).textFieldStyle(.roundedBorder) }
             field("Notes (Markdown)") {
                 // A TextEditor, not a vertical TextField: there Return triggered "Enregistrer" instead of a new line.
-                TextEditor(text: $card.notes).font(.inter(13)).scrollContentBackground(.hidden).focused($notesFocused)
+                TextEditor(text: $card.notes).font(.sans(13)).scrollContentBackground(.hidden).focused($notesFocused)
                     .padding(4).frame(height: 140)
                     .background(.background, in: .rect(cornerRadius: 6))
                     .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(.quaternary))
@@ -104,7 +104,7 @@ struct EditView: View {
             .font(.system(size: 13))  // system font on buttons: native look
         }
         .multilineTextAlignment(.leading)
-        .font(.inter(13))
+        .font(.sans(13))
         .padding(24)
         .frame(width: 420)
     }
@@ -115,7 +115,7 @@ struct EditView: View {
 
     private func field<C: View>(_ label: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(.inter(12, .medium)).foregroundStyle(.secondary)
+            Text(label).font(.sans(12, .medium)).foregroundStyle(.secondary)
             content()
         }
     }

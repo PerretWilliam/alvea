@@ -56,7 +56,7 @@ struct ContentView: View {
             .overlay(alignment: .bottom) {
                 if let e = store.saveError {   // stays until a save works again: changes are only in memory meanwhile
                     Label("Échec de l'enregistrement : \(e)", systemImage: "exclamationmark.triangle.fill")
-                        .font(.inter(13, .medium)).foregroundStyle(.white).lineLimit(2)
+                        .font(.sans(13, .medium)).foregroundStyle(.white).lineLimit(2)
                         .padding(.horizontal, 14).padding(.vertical, 9).background(.red, in: .capsule).padding(.bottom, 22)
                 } else if let t = store.toast { ToastView(toast: t).padding(.bottom, 22).transition(.move(edge: .bottom).combined(with: .opacity)) }
             }
@@ -65,7 +65,7 @@ struct ContentView: View {
                 ZStack { Rectangle().fill(.background); LinearGradient(colors: [Color.honey.opacity(0.07), .clear], startPoint: .top, endPoint: .center) }
                     .ignoresSafeArea()
             }
-            .font(.inter(13))
+            .font(.sans(13))
             .sheet(item: $sheet) { sheet in
                 switch sheet {
                 case .edit(let card):
@@ -100,7 +100,7 @@ struct ContentView: View {
             Button { sheet = .review } label: {
                 HStack(spacing: 6) {
                     ActorIcon(actor: p.actor).frame(width: 14, height: 14)
-                    Text("\(store.review.count) à valider").font(.inter(12, .medium))
+                    Text("\(store.review.count) à valider").font(.sans(12, .medium))
                 }
                 .padding(.horizontal, 6).contentShape(.rect)
             }
@@ -111,7 +111,7 @@ struct ContentView: View {
     private var welcome: some View {
         VStack(spacing: 14) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 128, height: 128)
-            (Text("Bienvenue dans ").foregroundStyle(.primary) + Text("Ruche").foregroundStyle(.honeyGradient)).font(.brand(30))
+            (Text("Bienvenue dans ").foregroundStyle(.primary) + Text("Ruche").foregroundStyle(.honeyGradient)).font(.display(30))
             Text("La ruche de vos agents IA : ils planifient et avancent leurs cartes, vous validez chaque modification.")
                 .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 420)
             HStack(spacing: 10) {

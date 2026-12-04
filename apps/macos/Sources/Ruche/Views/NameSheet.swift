@@ -12,7 +12,7 @@ struct NameSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(title).font(.inter(15, .semibold))
+            Text(title).font(.sans(15, .semibold))
             TextField(allowEmpty ? "owner/nom ou URL GitHub" : "", text: $text).textFieldStyle(.roundedBorder).onSubmit(save)
             HStack {
                 Spacer()
@@ -21,7 +21,7 @@ struct NameSheet: View {
                     .keyboardShortcut(.defaultAction).disabled(trimmed.isEmpty && !allowEmpty)
             }
         }
-        .padding(20).frame(width: 320).font(.inter(13))
+        .padding(20).frame(width: 320).font(.sans(13))
     }
 
     private func save() { guard !trimmed.isEmpty || allowEmpty else { return }; onSave(trimmed); dismiss() }

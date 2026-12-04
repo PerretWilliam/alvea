@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// Ruche's honey theme: the accent colour, the brand's gradient and font (SF Rounded heavy: soft, like honey).
+/// Ruche's honey theme: the accent colour, the brand's gradient and font (Ruche Display).
 extension Color {
-    /// Honey amber; deeper in light mode so text and icons in it stay readable.
+    /// Honey amber (tokens: primary); deeper in light mode (#9A5200) so text and icons in it stay readable.
     static let honey = Color(nsColor: NSColor(name: "honey") { a in
-        a.bestMatch(from: [.darkAqua]) == .darkAqua ? NSColor(red: 1.0, green: 0.74, blue: 0.26, alpha: 1) : NSColor(red: 0.86, green: 0.50, blue: 0.04, alpha: 1)
+        a.bestMatch(from: [.darkAqua]) == .darkAqua ? NSColor(red: 1.0, green: 0.74, blue: 0.26, alpha: 1) : NSColor(red: 0x9A/255, green: 0x52/255, blue: 0, alpha: 1)   // #9A5200
     })
 }
 
@@ -15,17 +15,13 @@ extension ShapeStyle where Self == LinearGradient {
     }
 }
 
-extension Font {
-    static func brand(_ size: CGFloat) -> Font { .system(size: size, weight: .heavy, design: .rounded) }
-}
-
 /// App icon + "Ruche", for the toolbar and the welcome page.
 struct BrandMark: View {
     var size: CGFloat = 18
     var body: some View {
         HStack(spacing: size * 0.35) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: size * 1.45, height: size * 1.45)
-            Text("Ruche").font(.brand(size)).foregroundStyle(.honeyGradient)
+            Text("Ruche").font(.display(size)).foregroundStyle(.honeyGradient)
         }
     }
 }

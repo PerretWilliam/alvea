@@ -43,8 +43,8 @@ struct ColumnView: View {
         VStack(spacing: 0) {
             HStack {
                 Circle().fill(tint).frame(width: 8, height: 8)
-                Text(column.name).font(.mono(13, .bold)).foregroundStyle(tint)
-                Text("\(cards.count)").font(.inter(11, .semibold)).foregroundStyle(tint)
+                Text(column.name).font(.sans(13, .bold)).foregroundStyle(tint)
+                Text("\(cards.count)").font(.sans(11, .semibold)).foregroundStyle(tint)
                     .padding(.horizontal, 6).background(tint.opacity(0.18), in: Capsule())
                 Spacer()
                 Button(action: onAdd) { Image(systemName: "plus") }

@@ -10,7 +10,7 @@ struct MarkdownView: View {
             let blocks = MarkdownBlock.parse(text)
             ForEach(Array(blocks.enumerated()), id: \.offset) { k, b in
                 switch b {
-                case .heading(let n, let s): Text(md(s)).font(.inter([17, 15, 13][n - 1], .semibold)).padding(.top, 4)
+                case .heading(let n, let s): Text(md(s)).font(.sans([17, 15, 13][n - 1], .semibold)).padding(.top, 4)
                 case .item(let d, let mark, let s):
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         if let onToggle, mark == "☐" || mark == "☑" {

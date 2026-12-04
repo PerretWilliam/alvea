@@ -38,7 +38,7 @@ import SwiftUI
 /// Owns the boards and the MCP server for the app's whole life (not the window's).
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     let store: Store
-    override init() { Legacy.migrate(); store = Store(); super.init() }   // before the Store reads its folder
+    override init() { Fonts.register(); Legacy.migrate(); store = Store(); super.init() }   // before the Store reads its folder
     func applicationDidFinishLaunching(_ n: Notification) { MCPHTTP.start(store) }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 

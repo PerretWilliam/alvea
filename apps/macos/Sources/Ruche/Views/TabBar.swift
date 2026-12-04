@@ -47,7 +47,7 @@ struct PhaseBar: View {
                         Button("Supprimer la phase", role: .destructive) { onDelete(p) }
                     }
             }
-            Button(action: onNew) { Label("Phase", systemImage: "plus").font(.inter(11)) }
+            Button(action: onNew) { Label("Phase", systemImage: "plus").font(.sans(11)) }
                 .buttonStyle(.borderless).foregroundStyle(.secondary).help("Nouvelle phase")
             Spacer(minLength: 0)
         }
@@ -61,7 +61,7 @@ struct PhaseBar: View {
     private func chip(_ b: Board, label: String) -> some View {
         let on = b.id == selected
         // Not a Button: a button takes the mouse and the phase drag gesture would never start.
-        return Text(label).font(.inter(11, on ? .medium : .regular)).lineLimit(1)
+        return Text(label).font(.sans(11, on ? .medium : .regular)).lineLimit(1)
             .padding(.horizontal, 10).padding(.vertical, 3)
             .background(on ? AnyShapeStyle(Color.honey.opacity(0.18)) : AnyShapeStyle(.clear), in: .capsule)
             .foregroundStyle(on ? Color.honey : .secondary)
@@ -120,7 +120,7 @@ private struct TabItem: View {
     var body: some View {
         HStack(spacing: 8) {
             icon
-            Text(board.name).font(.inter(12, selected ? .medium : .regular)).lineLimit(1)
+            Text(board.name).font(.sans(12, selected ? .medium : .regular)).lineLimit(1)
                 .foregroundStyle(selected ? .primary : .secondary)
             Spacer(minLength: 12)
             Button(action: onClose) { Image(systemName: "xmark").font(.system(size: 9, weight: .semibold)) }
