@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "Kanban",
+    name: "Ruche",
     platforms: [.macOS("26.0")],
     targets: [
-        .executableTarget(name: "Kanban", swiftSettings: [.swiftLanguageMode(.v5)]),
-        .testTarget(name: "KanbanTests", dependencies: ["Kanban"], swiftSettings: [.swiftLanguageMode(.v5)]),
+        .executableTarget(name: "Ruche", swiftSettings: [.swiftLanguageMode(.v5)]),
+        .testTarget(name: "RucheTests", dependencies: ["Ruche"], swiftSettings: [.swiftLanguageMode(.v5)]),
     ]
 )

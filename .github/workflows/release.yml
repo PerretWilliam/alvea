@@ -28,15 +28,18 @@ jobs:
         if: steps.v.outputs.skip != 'true'
         run: |
           V=${{ steps.v.outputs.version }}
-          ditto -c -k --keepParent apps/macos/Kanba.app "Kanba-$V.zip"
-          shasum -a 256 "Kanba-$V.zip" > SHA256SUMS
+          ditto -c -k --keepParent apps/macos/Ruche.app "Ruche-$V.zip"
+          shasum -a 256 "Ruche-$V.zip" > SHA256SUMS
       - name: Tag and publish
         if: steps.v.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=${{ steps.v.outputs.version }}
-          # Changelog = commits since the previous tag (generated notes alone only list merged PRs).
-          PREV=$(git describe --tags --abbrev=0 2>/dev/null || true)
-          git log ${PREV:+$PREV..}HEAD --no-merges --format='- %s' > NOTES.md
-          gh release create "v$V" --target "$GITHUB_SHA" --notes-file NOTES.md --generate-notes --title "Kanba $V" "Kanba-$V.zip" SHA256SUMS
+          # Notes = this version's section of CHANGELOG.md, else the commits since the previous tag.
+          awk -v v="$V" '/^## /{on = index($0, "## " v " ") == 1; next} on' CHANGELOG.md > NOTES.md
+          if [ ! -s NOTES.md ]; then
+            PREV=$(git describe --tags --abbrev=0 2>/dev/null || true)
+            git log ${PREV:+$PREV..}HEAD --no-merges --format='- %s' > NOTES.md
+          fi
+          gh release create "v$V" --target "$GITHUB_SHA" --notes-file NOTES.md --generate-notes --title "Ruche $V" "Ruche-$V.zip" SHA256SUMS

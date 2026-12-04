@@ -1,4 +1,4 @@
-# Kanba monorepo tasks. `just` lists them; per-app tasks live in apps/<platform>/justfile.
+# Ruche monorepo tasks. `just` lists them; per-app tasks live in apps/<platform>/justfile.
 mod macos 'apps/macos'
 
 default:
@@ -14,6 +14,7 @@ release version:
     git pull --ff-only
     just macos cover
     echo "{{version}}" > VERSION
+    sed -i '' "s/^## Unreleased$/## {{version}} — $(date +%F)/" CHANGELOG.md   # the app's About window and the release notes read it
     git commit -qam "Release {{version}}"
     git push origin main
-    echo "VERSION is now {{version}}: the Release workflow tags v{{version}} and publishes Kanba.app."
+    echo "VERSION is now {{version}}: the Release workflow tags v{{version}} and publishes Ruche.app."

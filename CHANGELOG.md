@@ -1,0 +1,35 @@
+# Changelog
+
+## Unreleased
+- Kanba is now Ruche, a kanban for your AI agents: new honeycomb icon (in the menu bar too), honey theme, the name in the toolbar
+- Renamed everywhere: bundle id `fr.williamperret.ruche`, data folder `~/Library/Application Support/Ruche` (the old folder and settings move over at first launch), `RUCHE_DATA` / `RUCHE_PORT`, MCP server `ruche` with its title, version and icon
+- Toolbar grouped by role (view, board, create, search); board actions in one menu; destructive buttons red, the main action honey
+- Link a board to a GitHub repo: the tab shows the repo's logo, a toolbar button opens it, issue numbers in notes link to GitHub, and get_boards filters by repo
+- Checklists in cards: tick items in the side panel, progress shown on the card
+- MCP: instructions sent on connect and an `orchestrate` prompt (a goal becomes cards assigned to agents, one sub-agent per card)
+- An AI moving its own card or ticking its checklist applies at once, without review
+- The app stays in the menu bar when its window is closed, so the MCP server keeps running; "Open at login"
+- Undo (⌘Z) for every board change, drag animations, Return makes a new line in the notes
+- About window with the version and this changelog
+- Quick setup at first launch: connect Claude Code, open at login, data folder
+- Review: notes shown as rendered Markdown (a readable one-line summary in the list)
+- Tags and priorities no longer wrap in narrow columns
+
+## 0.3.0 — 2026-11-28
+- Phase reordering (app and MCP), due list, MCP fixes
+- Monorepo: the macOS app moved to apps/macos, root justfile with per-platform modules
+- MCP: add_cards and update_cards batch tools
+- get_boards: card notes only when a board is asked for
+
+## 0.2.0 — 2026-11-25
+- MCP server built into the app (Streamable HTTP on localhost:47821), tools ported to Swift
+- Review diff detail panel, choosable data folder with file watching
+- Agent icon tooltip with name, model and effort
+- MCP set_filter: an AI can set the app's priority, tag, agent or text filter
+
+## 0.1.0 — 2026-11-22
+First public release: a native macOS kanban that AI assistants drive through an MCP server while you approve every change.
+- Boards as tabs, phases (sub-boards), templates, JSON import, CSV and Markdown export
+- Cards with tags, priority, due date, drag to reorder, and a side panel with Markdown notes
+- Agents on cards (an AI or yourself) with model and effort; official AI logos
+- Review screen: AI proposals shown as a diff, accepted all at once or change by change
