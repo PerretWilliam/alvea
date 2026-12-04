@@ -14,14 +14,14 @@ struct TemplatesView: View {
             Divider()
             detail
         }
-        .frame(width: 900, height: 540).font(.inter(13))
+        .frame(width: 900, height: 540).font(.sans(13))
     }
 
     // MARK: Sidebar
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Nouveau tableau").font(.mono(15, .bold)).padding([.horizontal, .top], 16).padding(.bottom, 10)
+            Text("Nouveau tableau").font(.sans(15, .bold)).padding([.horizontal, .top], 16).padding(.bottom, 10)
             ScrollView {
                 VStack(spacing: 2) {
                     ForEach(Template.all) { t in
@@ -43,8 +43,8 @@ struct TemplatesView: View {
             Image(systemName: t.icon).font(.system(size: 13, weight: .medium)).foregroundStyle(t.color)
                 .frame(width: 28, height: 28).background(t.color.opacity(0.15), in: .rect(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 1) {
-                Text(t.name).font(.inter(13, .medium))
-                Text("\(t.columns.count) colonnes").font(.inter(11)).foregroundStyle(.secondary)
+                Text(t.name).font(.sans(13, .medium))
+                Text("\(t.columns.count) colonnes").font(.sans(11)).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
         }
@@ -58,7 +58,7 @@ struct TemplatesView: View {
     private var detail: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(template.name).font(.mono(18, .bold))
+                Text(template.name).font(.sans(18, .bold))
                 Text(template.blurb).foregroundStyle(.secondary)
             }
             ScrollView(.horizontal) {
@@ -87,14 +87,14 @@ struct TemplatesView: View {
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 5) {
                 Circle().fill(c).frame(width: 7, height: 7)
-                Text(col.name).font(.mono(11, .bold)).foregroundStyle(c).lineLimit(1)
+                Text(col.name).font(.sans(11, .bold)).foregroundStyle(c).lineLimit(1)
                 Spacer(minLength: 0)
-                Text("\(items.count)").font(.inter(10, .semibold)).foregroundStyle(c)
+                Text("\(items.count)").font(.sans(10, .semibold)).foregroundStyle(c)
             }.padding(.bottom, 2)
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 HStack(alignment: .top, spacing: 6) {
                     Circle().fill(item.priority.color).frame(width: 6, height: 6).padding(.top, 4)
-                    Text(item.title).font(.inter(11)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                    Text(item.title).font(.sans(11)).lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)
                 .background(.background.shadow(.drop(color: .black.opacity(0.08), radius: 3, y: 1)), in: .rect(cornerRadius: 9, style: .continuous))

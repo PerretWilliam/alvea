@@ -6,7 +6,7 @@ struct ToastView: View {
     var body: some View {
         HStack(spacing: 8) {
             ActorIcon(actor: toast.actor).frame(width: 16, height: 16)
-            Text(toast.text).font(.inter(13, .medium)).lineLimit(1)
+            Text(toast.text).font(.sans(13, .medium)).lineLimit(1)
         }
         .padding(.horizontal, 14).frame(height: 38)
         .glassEffect(.regular, in: .capsule)

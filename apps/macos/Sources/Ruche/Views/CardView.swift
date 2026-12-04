@@ -8,24 +8,24 @@ struct CardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(card.title).font(.mono(13, .medium)).lineLimit(3)
+                Text(card.title).font(.sans(13, .medium)).lineLimit(3)
                     .strikethrough(isDone)
             }
             if !card.notes.isEmpty {
-                Text(inlineMarkdown(card.notes)).font(.inter(12)).foregroundStyle(.secondary).lineLimit(2)
+                Text(inlineMarkdown(card.notes)).font(.sans(12)).foregroundStyle(.secondary).lineLimit(2)
             }
             HStack(spacing: 8) {
-                Text(card.priority.label).font(.inter(11, .semibold)).foregroundStyle(card.priority.color)
+                Text(card.priority.label).font(.sans(11, .semibold)).foregroundStyle(card.priority.color)
                     .padding(.horizontal, 7).padding(.vertical, 2)
                     .background(card.priority.color.opacity(0.15), in: Capsule())
                 if let due = card.due {
                     let late = !isDone && due < Calendar.current.startOfDay(for: .now)
                     Label(due.formatted(.dateTime.day().month(.abbreviated)), systemImage: "calendar")
-                        .font(.inter(11)).foregroundStyle(late ? .red : .secondary)
+                        .font(.sans(11)).foregroundStyle(late ? .red : .secondary)
                 }
                 if let p = Checklist.progress(card.notes) {
                     Label("\(p.done)/\(p.total)", systemImage: "checklist")
-                        .font(.inter(11)).foregroundStyle(p.done == p.total ? .green : .secondary)
+                        .font(.sans(11)).foregroundStyle(p.done == p.total ? .green : .secondary)
                 }
                 Spacer(minLength: 0)
                 HStack(spacing: -3) {

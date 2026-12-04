@@ -14,7 +14,7 @@ struct SetupView: View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 6) {
                 BrandMark(size: 22)
-                Text("Configuration rapide").font(.inter(17, .semibold)).padding(.top, 6)
+                Text("Configuration rapide").font(.sans(17, .semibold)).padding(.top, 6)
                 Text("Trois réglages pour que tes agents IA travaillent dans Ruche. Tout reste modifiable plus tard.")
                     .foregroundStyle(.secondary)
             }
@@ -61,7 +61,7 @@ struct SetupView: View {
                 Button("C'est parti", action: onDone).primaryAction().keyboardShortcut(.defaultAction)
             }
         }
-        .font(.inter(13))
+        .font(.sans(13))
         .padding(24).frame(width: 500)
         .task { claude = await Setup.claude("mcp get ruche").map { $0 == 0 ? .on : .off } ?? .missing }
     }
@@ -76,9 +76,9 @@ struct SetupView: View {
 
     private func step<C: View>(_ n: Int, _ title: String, _ text: String, @ViewBuilder _ content: () -> C) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Text("\(n)").font(.brand(13)).foregroundStyle(.white).frame(width: 22, height: 22).background(Color.honey, in: .circle)
+            Text("\(n)").font(.display(13)).foregroundStyle(.white).frame(width: 22, height: 22).background(Color.honey, in: .circle)
             VStack(alignment: .leading, spacing: 8) {
-                Text(title).font(.inter(14, .semibold))
+                Text(title).font(.sans(14, .semibold))
                 Text(text).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 content()
             }

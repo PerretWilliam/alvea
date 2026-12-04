@@ -12,7 +12,7 @@ struct TagChip: View {
         return palette[tag.unicodeScalars.reduce(5381) { ($0 &* 33 &+ Int($1.value)) & 0xFFFFFF } % palette.count]
     }
     var body: some View {
-        Text(tag).font(.inter(11, .medium)).foregroundStyle(color).lineLimit(1).fixedSize()   // a chip never wraps
+        Text(tag).font(.sans(11, .medium)).foregroundStyle(color).lineLimit(1).fixedSize()   // a chip never wraps
             .padding(.horizontal, 8).padding(.vertical, 3)
             .background(color.opacity(on ? 0.16 : 0.05), in: Capsule())
             .opacity(on ? 1 : 0.55)

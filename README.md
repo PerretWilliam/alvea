@@ -75,7 +75,7 @@ Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE). Bundled fonts: [Inter](https://rsms.me/inter/) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), both under the SIL Open Font License.
+[MIT](LICENSE). Bundled fonts: Ruche Sans, Display and Mono (`apps/macos/Fonts`), under the SIL Open Font License (`OFL.txt`).
 
 ## Releases & tests
 
