@@ -33,7 +33,7 @@
 
 ## Install
 
-Download the latest `Ruche-X.Y.Z.zip` from [Releases](https://github.com/PerretWilliam/ruche/releases), or build it yourself (macOS 26+, Xcode command line tools, Swift 6):
+Download the latest `Ruche-X.Y.Z.dmg` from [Releases](https://github.com/PerretWilliam/ruche/releases) and drag Ruche to Applications, or build it yourself (macOS 26+, Xcode command line tools, Swift 6):
 
 ```bash
 git clone https://github.com/PerretWilliam/ruche.git

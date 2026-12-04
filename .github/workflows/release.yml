@@ -1,5 +1,5 @@
 name: Release
-# A release happens only when the VERSION file changes on main (just release X.Y.Z): tests, build, zip, checksum, tag vX.Y.Z, GitHub Release with the changelog.
+# A release happens only when the VERSION file changes on main (just release X.Y.Z): tests, build, dmg, checksum, tag vX.Y.Z, GitHub Release with the changelog.
 on:
   push:
     branches: [main]
@@ -28,8 +28,10 @@ jobs:
         if: steps.v.outputs.skip != 'true'
         run: |
           V=${{ steps.v.outputs.version }}
-          ditto -c -k --keepParent apps/macos/Ruche.app "Ruche-$V.zip"
-          shasum -a 256 "Ruche-$V.zip" > SHA256SUMS
+          # DMG: the app next to an Applications link, to drag it in
+          mkdir dmg && cp -R apps/macos/Ruche.app dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname Ruche -srcfolder dmg -format UDZO "Ruche-$V.dmg"
+          shasum -a 256 "Ruche-$V.dmg" > SHA256SUMS
       - name: Tag and publish
         if: steps.v.outputs.skip != 'true'
         env:
@@ -42,4 +44,4 @@ jobs:
             PREV=$(git describe --tags --abbrev=0 2>/dev/null || true)
             git log ${PREV:+$PREV..}HEAD --no-merges --format='- %s' > NOTES.md
           fi
-          gh release create "v$V" --target "$GITHUB_SHA" --notes-file NOTES.md --generate-notes --title "Ruche $V" "Ruche-$V.zip" SHA256SUMS
+          gh release create "v$V" --target "$GITHUB_SHA" --notes-file NOTES.md --generate-notes --title "Ruche $V" "Ruche-$V.dmg" SHA256SUMS
