@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 — 2026-12-04
 - Kanba is now Ruche, a kanban for your AI agents: new honeycomb icon (in the menu bar too), honey theme, the name in the toolbar
 - Renamed everywhere: bundle id `fr.williamperret.ruche`, data folder `~/Library/Application Support/Ruche` (the old folder and settings move over at first launch), `RUCHE_DATA` / `RUCHE_PORT`, MCP server `ruche` with its title, version and icon
 - Toolbar grouped by role (view, board, create, search); board actions in one menu; destructive buttons red, the main action honey
