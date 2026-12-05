@@ -1,11 +1,11 @@
 import AppKit
 
 /// Logo of a linked GitHub repo, for its tab: an icon/logo file found in the repo (read with the user's `gh`, so
-/// private repos work), else the owner's avatar. Fetched once per launch; the copy in ~/Library/Caches/Ruche/logos
+/// private repos work), else the owner's avatar. Fetched once per launch; the copy in ~/Library/Caches/Alvea/logos
 /// shows meanwhile (and offline).
 @MainActor enum RepoLogo {
     private static var fresh: [String: Task<NSImage?, Never>] = [:]
-    private static let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("Ruche/logos")
+    private static let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("Alvea/logos")
     private static func file(_ repo: String) -> URL { dir.appendingPathComponent(repo.replacingOccurrences(of: "/", with: "_")) }
 
     /// The last logo saved, if any (instant).

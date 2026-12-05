@@ -6,7 +6,7 @@ struct MoveTarget: Identifiable {
     var phases: [MoveTarget] = []
 }
 
-// MARK: - Store (JSON in ~/Library/Application Support/Ruche)
+// MARK: - Store (JSON in ~/Library/Application Support/Alvea)
 
 @MainActor final class Store: ObservableObject {
     @Published var boards: [Board] = [] { didSet {
@@ -55,12 +55,12 @@ struct MoveTarget: Identifiable {
     private func plural(_ n: Int, _ w: String) -> String { "\(n) \(w)\(n > 1 ? "s" : "")" }
 
     struct Saved: Codable { var boards: [Board]; var selected: UUID }
-    /// Where boards.json lives. RUCHE_DATA overrides it (experiments, tests); else the folder chosen in the app; else the default folder.
-    private static let defaultDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Ruche")
+    /// Where boards.json lives. ALVEA_DATA overrides it (experiments, tests); else the folder chosen in the app; else the default folder.
+    private static let defaultDir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Alvea")
     private static let folderKey = "dataFolder"
     private(set) var dir: URL = {
         let chosen = UserDefaults.standard.string(forKey: Store.folderKey).flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
-        let d = ProcessInfo.processInfo.environment["RUCHE_DATA"].map { URL(fileURLWithPath: $0) } ?? chosen ?? Store.defaultDir
+        let d = Legacy.env("DATA").map { URL(fileURLWithPath: $0) } ?? chosen ?? Store.defaultDir
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
         return d
     }()

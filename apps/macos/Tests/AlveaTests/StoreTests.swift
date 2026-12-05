@@ -1,11 +1,11 @@
 import Testing
 import Foundation
-@testable import Ruche
+@testable import Alvea
 
-/// Store reads RUCHE_DATA at init, so these run one at a time, each in its own temp folder.
+/// Store reads ALVEA_DATA at init, so these run one at a time, each in its own temp folder.
 @MainActor @Suite(.serialized) struct StoreTests {
     static func tmp() -> URL {
-        let d = FileManager.default.temporaryDirectory.appendingPathComponent("ruche-" + UUID().uuidString)
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent("alvea-" + UUID().uuidString)
         try! FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
         return d
     }
@@ -14,7 +14,7 @@ import Foundation
         let dir = Self.tmp()
         if let boards { try JSONEncoder().encode(["boards": AnyEnc(boards), "selected": AnyEnc(selected ?? boards.first?.id ?? UUID())]).write(to: dir.appendingPathComponent("boards.json")) }
         if let legacy { try JSONEncoder().encode(legacy).write(to: dir.appendingPathComponent("cards.json")) }
-        setenv("RUCHE_DATA", dir.path, 1)
+        setenv("ALVEA_DATA", dir.path, 1)
         if let defaultsSelected { UserDefaults.standard.set(defaultsSelected.uuidString, forKey: "selectedBoard") } else { UserDefaults.standard.removeObject(forKey: "selectedBoard") }
         return (Store(), dir)
     }
@@ -58,7 +58,7 @@ import Foundation
         let dir = Self.tmp(), bad = Data("{ not json".utf8)
         try bad.write(to: dir.appendingPathComponent("boards.json"))
         try Data("old".utf8).write(to: dir.appendingPathComponent("boards.invalid.json"))   // an older one is replaced
-        setenv("RUCHE_DATA", dir.path, 1)
+        setenv("ALVEA_DATA", dir.path, 1)
         let s = Store()
         #expect(try Data(contentsOf: dir.appendingPathComponent("boards.invalid.json")) == bad && s.toast?.text.contains("boards.invalid.json") == true)
         #expect(try saved(dir).boards.count == 1)

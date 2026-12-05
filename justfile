@@ -1,4 +1,4 @@
-# Ruche monorepo tasks. `just` lists them; per-app tasks live in apps/<platform>/justfile.
+# Alvéa monorepo tasks. `just` lists them; per-app tasks live in apps/<platform>/justfile.
 mod macos 'apps/macos'
 
 default:
@@ -17,4 +17,4 @@ release version:
     sed -i '' "s/^## Unreleased$/## {{version}} — $(date +%F)/" CHANGELOG.md   # the app's About window and the release notes read it
     git commit -qam "Release {{version}}"
     git push origin main
-    echo "VERSION is now {{version}}: the Release workflow tags v{{version}} and publishes Ruche.app."
+    echo "VERSION is now {{version}}: the Release workflow tags v{{version}} and publishes Alvea.app."

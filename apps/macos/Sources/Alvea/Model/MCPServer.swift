@@ -5,7 +5,7 @@ import Foundation
 @MainActor final class MCPServer {
     static let defaultPort: UInt16 = 47821
     static let applied = "\n[Applied at once: progress on a card assigned to you (column, checklist ticks) needs no approval.]"
-    static let note = "\n[Change proposed: the user must approve it in the Ruche app before it is applied.]"
+    static let note = "\n[Change proposed: the user must approve it in the Alvéa app before it is applied.]"
     let store: Store
     private var clients: [String: String] = [:]   // session id -> client name (the author shown on its proposals)
 
@@ -59,7 +59,7 @@ import Foundation
             clients[sid] = ((p["clientInfo"] as? [String: Any])?["name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "claude"
             return (Self.rpc(id, result: ["protocolVersion": p["protocolVersion"] as? String ?? "2025-03-26",
                                           "capabilities": ["tools": [String: Any](), "prompts": [String: Any]()],
-                                          "serverInfo": ["name": "ruche", "title": "Ruche", "version": version,
+                                          "serverInfo": ["name": "alvea", "title": "Alvéa", "version": version,
                                                          "icons": icon.map { [["src": $0, "mimeType": "image/png", "sizes": ["128x128"]]] } ?? []], "instructions": MCPGuide.instructions]), sid)
         case "tools/list": return (Self.rpc(id, result: ["tools": MCPSchemas.tools]), nil)
         case "prompts/list": return (Self.rpc(id, result: ["prompts": MCPGuide.prompts]), nil)

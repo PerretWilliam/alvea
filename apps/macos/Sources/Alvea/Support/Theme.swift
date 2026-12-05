@@ -15,13 +15,13 @@ extension ShapeStyle where Self == LinearGradient {
     }
 }
 
-/// App icon + "Ruche", for the toolbar and the welcome page.
+/// App icon + "Alvéa", for the toolbar and the welcome page.
 struct BrandMark: View {
     var size: CGFloat = 18
     var body: some View {
         HStack(spacing: size * 0.35) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: size * 1.45, height: size * 1.45)
-            Text("Ruche").font(.display(size)).foregroundStyle(.honeyGradient)
+            Text("Alvéa").font(.display(size)).foregroundStyle(.honeyGradient)
         }
     }
 }

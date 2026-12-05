@@ -1,9 +1,9 @@
 #!/bin/sh
-# Regenerates Sources/Ruche/Model/Logos.swift from Simple Icons (CC0, https://simpleicons.org).
+# Regenerates Sources/Alvea/Model/Logos.swift from Simple Icons (CC0, https://simpleicons.org).
 # Logos are trademarks of their owners; they only identify the AI assigned to a card.
 set -e
 cd "$(dirname "$0")/.."
-OUT=Sources/Ruche/Model/Logos.swift
+OUT=Sources/Alvea/Model/Logos.swift
 # slug@version (openai was removed from Simple Icons after v14)
 ICONS="claude@16.38.1 openai@14.0.0 googlegemini@16.38.1 github@16.38.1 githubcopilot@16.38.1 cursor@16.38.1 mistralai@16.38.1 perplexity@16.38.1 meta@16.38.1 deepseek@16.38.1 windsurf@16.38.1 zedindustries@16.38.1 qwen@16.38.1 kimi@16.38.1 cline@16.38.1 opencode@16.38.1"
 {

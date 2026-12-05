@@ -1,8 +1,8 @@
-# Ruche tasks. `just` lists them.
+# Alvéa tasks. `just` lists them.
 default:
     @just --list
 
-# Build Ruche.app (VERSION=1.2.3 just build to stamp a version)
+# Build Alvea.app (VERSION=1.2.3 just build to stamp a version)
 build:
     ./build.sh
 
@@ -14,13 +14,13 @@ test:
 cover:
     tools/swift-coverage.sh
 
-# Re-download the AI logos (Simple Icons) into Sources/Ruche/Model/Logos.swift
+# Re-download the AI logos (Simple Icons) into Sources/Alvea/Model/Logos.swift
 logos:
     tools/fetch-logos.sh
 
 # Build, then install into /Applications (replacing it) and relaunch; no copy is left in the repo
 install: build
-    -pkill -x Ruche; sleep 1
-    rm -rf /Applications/Ruche.app
-    mv Ruche.app /Applications/
-    open /Applications/Ruche.app
+    -pkill -x Alvea; sleep 1
+    rm -rf /Applications/Alvea.app
+    mv Alvea.app /Applications/
+    open /Applications/Alvea.app

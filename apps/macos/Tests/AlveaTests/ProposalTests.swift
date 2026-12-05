@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Ruche
+@testable import Alvea
 
 @Suite struct ProposalTests {
     let cA = Column(id: "a", name: "A", color: .gray), cB = Column(id: "b", name: "B", color: .blue), cC = Column(id: "c", name: "C", color: .green)

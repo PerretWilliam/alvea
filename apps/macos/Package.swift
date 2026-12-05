@@ -2,10 +2,10 @@
 import PackageDescription
 
 let package = Package(
-    name: "Ruche",
+    name: "Alvea",
     platforms: [.macOS("26.0")],
     targets: [
-        .executableTarget(name: "Ruche", swiftSettings: [.swiftLanguageMode(.v5)]),
-        .testTarget(name: "RucheTests", dependencies: ["Ruche"], swiftSettings: [.swiftLanguageMode(.v5)]),
+        .executableTarget(name: "Alvea", swiftSettings: [.swiftLanguageMode(.v5)]),
+        .testTarget(name: "AlveaTests", dependencies: ["Alvea"], swiftSettings: [.swiftLanguageMode(.v5)]),
     ]
 )

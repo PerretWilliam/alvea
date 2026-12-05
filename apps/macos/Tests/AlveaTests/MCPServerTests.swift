@@ -1,8 +1,8 @@
 import Testing
 import Foundation
-@testable import Ruche
+@testable import Alvea
 
-/// The MCP server on a real Store. Lives in StoreTests' suite so it never runs beside another test that sets RUCHE_DATA.
+/// The MCP server on a real Store. Lives in StoreTests' suite so it never runs beside another test that sets ALVEA_DATA.
 extension StoreTests {
     func rpc(_ s: MCPServer, _ method: String, _ params: [String: Any] = [:], id: Any? = 1, session: String? = nil) throws -> (reply: [String: Any]?, session: String?) {
         var m: [String: Any] = ["jsonrpc": "2.0", "method": method, "params": params]
@@ -20,9 +20,9 @@ extension StoreTests {
         let s = MCPServer(store: store, icon: "data:image/png;base64,AA==")
         let (init1, sid) = try rpc(s, "initialize", ["protocolVersion": "2025-01-01", "clientInfo": ["name": "gemini-cli"]])
         let result = try #require(init1?["result"] as? [String: Any])
-        #expect(result["protocolVersion"] as? String == "2025-01-01" && (result["serverInfo"] as? [String: Any])?["name"] as? String == "ruche" && sid != nil)
+        #expect(result["protocolVersion"] as? String == "2025-01-01" && (result["serverInfo"] as? [String: Any])?["name"] as? String == "alvea" && sid != nil)
         let info = try #require(result["serverInfo"] as? [String: Any])
-        #expect(info["title"] as? String == "Ruche" && info["version"] as? String == "dev" && (info["icons"] as? [[String: Any]])?.first?["src"] as? String == "data:image/png;base64,AA==")
+        #expect(info["title"] as? String == "Alvéa" && info["version"] as? String == "dev" && (info["icons"] as? [[String: Any]])?.first?["src"] as? String == "data:image/png;base64,AA==")
         #expect(try rpc(s, "initialize").reply?["result"] != nil)   // no params: defaults
         let names = try ((rpc(s, "tools/list").reply?["result"] as? [String: Any])?["tools"] as? [[String: Any]])?.compactMap { $0["name"] as? String } ?? []
         #expect(names.count == 18 && names.contains("update_card"))
@@ -102,7 +102,7 @@ extension StoreTests {
         #expect(store.selected == a.id && store.boards[0].closed == nil && store.proposal == nil)
         _ = try tool(s, "set_filter", ["tag": "ops"]); #expect(store.filter.tag == "ops")
         _ = try tool(s, "set_filter"); #expect(store.filter.isEmpty)
-        #expect(try tool(s, "export_board", ["path": FileManager.default.temporaryDirectory.appendingPathComponent("ruche-\(UUID()).md").path, "format": "markdown"]).isError == false)
+        #expect(try tool(s, "export_board", ["path": FileManager.default.temporaryDirectory.appendingPathComponent("alvea-\(UUID()).md").path, "format": "markdown"]).isError == false)
         #expect(try tool(s, "export_board", ["path": "/nonexistent-dir/x.json"]).isError)   // write error is reported, not thrown
     }
 

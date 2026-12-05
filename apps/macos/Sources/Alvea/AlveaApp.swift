@@ -1,10 +1,10 @@
 import SwiftUI
 
-@main struct RucheApp: App {
+@main struct AlveaApp: App {
     @NSApplicationDelegateAdaptor private var app: AppDelegate
 
     var body: some Scene {
-        // A WindowGroup, not a Window: closing a Window scene quits the app whatever the delegate says, and Ruche must stay up.
+        // A WindowGroup, not a Window: closing a Window scene quits the app whatever the delegate says, and Alvéa must stay up.
         WindowGroup("", id: "main") {
             ContentView()
                 .tint(.honey)
@@ -26,7 +26,7 @@ import SwiftUI
         Window("À propos", id: "about") { AboutView().tint(.honey) }
             .windowResizability(.contentSize).windowStyle(.hiddenTitleBar).restorationBehavior(.disabled)
 
-        // Always there, window or not: Ruche stays running so AI clients can reach the MCP server.
+        // Always there, window or not: Alvéa stays running so AI clients can reach the MCP server.
         MenuBarExtra {
             MenuBarMenu(store: app.store)
         } label: {
@@ -42,8 +42,8 @@ import SwiftUI
     func applicationDidFinishLaunching(_ n: Notification) { MCPHTTP.start(store) }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
-    /// ⌘Q, the menu bar's "Quitter Ruche", logout and shutdown quit. A quit sent by another app (e.g. a utility that makes
-    /// the red button quit apps, or a script) only closes the window: Ruche stays in the menu bar so the MCP server keeps running.
+    /// ⌘Q, the menu bar's "Quitter Alvéa", logout and shutdown quit. A quit sent by another app (e.g. a utility that makes
+    /// the red button quit apps, or a script) only closes the window: Alvéa stays in the menu bar so the MCP server keeps running.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let e = NSAppleEventManager.shared().currentAppleEvent, e.eventID == kAEQuitApplication,
               e.attributeDescriptor(forKeyword: kAEQuitReason) == nil,   // logout, restart, shutdown carry a reason
@@ -59,7 +59,7 @@ private struct MenuBarMenu: View {
     @State private var atLogin = Setup.atLogin
 
     var body: some View {
-        Button(store.review.isEmpty ? "Ouvrir Ruche" : "Ouvrir Ruche · \(store.review.count) à valider") {
+        Button(store.review.isEmpty ? "Ouvrir Alvéa" : "Ouvrir Alvéa · \(store.review.count) à valider") {
             // bring back the window if it is only hidden or behind, else open it (never a second one)
             if let w = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix("main") == true }) { w.makeKeyAndOrderFront(nil) }
             else { openWindow(id: "main") }
@@ -73,13 +73,13 @@ private struct MenuBarMenu: View {
                 catch { store.notify("Ouverture à la connexion impossible : \(error.localizedDescription)"); atLogin = !atLogin }
             }
         Divider()
-        Button("Quitter Ruche") { NSApp.terminate(nil) }.keyboardShortcut("q")
+        Button("Quitter Alvéa") { NSApp.terminate(nil) }.keyboardShortcut("q")
     }
 }
 
 private struct AboutButton: View {
     @Environment(\.openWindow) private var openWindow
-    var body: some View { Button("À propos de Ruche") { openWindow(id: "about"); NSApp.activate() } }
+    var body: some View { Button("À propos d’Alvéa") { openWindow(id: "about"); NSApp.activate() } }
 }
 
 /// Filled while an AI proposal waits for review.

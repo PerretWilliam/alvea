@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Ruche
+@testable import Alvea
 
 @Suite struct ExportTests {
     func board() -> Board {

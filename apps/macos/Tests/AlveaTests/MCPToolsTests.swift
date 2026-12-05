@@ -1,6 +1,6 @@
 import Testing
 import Foundation
-@testable import Ruche
+@testable import Alvea
 
 /// The MCP tools on a plain Workspace (no app, no disk but temp files).
 struct MCPToolsTests {
@@ -247,7 +247,7 @@ struct MCPToolsTests {
 
     @Test func exportAndImport() throws {
         var w = make()
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("ruche-" + UUID().uuidString)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("alvea-" + UUID().uuidString)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let json = dir.appendingPathComponent("x.json").path
         #expect(try run(&w, "export_board", ["path": json]) == json)

@@ -32,12 +32,12 @@ struct ContentView: View {
 
     var body: some View {
         Group { if store.topBoards.isEmpty { welcome } else { main } }
-            .sheet(isPresented: Binding(get: { !setupDone }, set: { if !$0 { setupDone = true } })) {   // first launch, or the Ruche menu
+            .sheet(isPresented: Binding(get: { !setupDone }, set: { if !$0 { setupDone = true } })) {   // first launch, or the Alvéa menu
                 SetupView(store: store) { setupDone = true }.tint(.honey)
             }
             .toolbar { toolbarItems }
             .onChange(of: undoManager, initial: true) { store.undoManager = undoManager }
-            // Window open: a normal app in the Dock. Closed: Ruche keeps running in the menu bar (the MCP server with it).
+            // Window open: a normal app in the Dock. Closed: Alvéa keeps running in the menu bar (the MCP server with it).
             .onAppear { NSApp.setActivationPolicy(.regular); NSApp.activate() }
             .onDisappear { NSApp.setActivationPolicy(.accessory) }
             .coordinateSpace(name: "board")
@@ -111,8 +111,8 @@ struct ContentView: View {
     private var welcome: some View {
         VStack(spacing: 14) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 128, height: 128)
-            (Text("Bienvenue dans ").foregroundStyle(.primary) + Text("Ruche").foregroundStyle(.honeyGradient)).font(.display(30))
-            Text("La ruche de vos agents IA : ils planifient et avancent leurs cartes, vous validez chaque modification.")
+            (Text("Bienvenue dans ").foregroundStyle(.primary) + Text("Alvéa").foregroundStyle(.honeyGradient)).font(.display(30))
+            Text("Le tableau de vos agents IA : ils planifient et avancent leurs cartes, vous validez chaque modification.")
                 .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 420)
             HStack(spacing: 10) {
                 Button { sheet = .new } label: { Label("Nouveau tableau", systemImage: "plus").padding(.horizontal, 6) }
