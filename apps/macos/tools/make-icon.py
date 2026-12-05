@@ -4,14 +4,13 @@ Done: a cell full of honey, then empty slots.
 
 Usage, from apps/macos:  python3 tools/make-icon.py   -> Icon.icns and ../../docs/icon.png
 Needs rsvg-convert (brew install librsvg) and iconutil (macOS). Stdlib only.
-Pixel art on a 69 x 69 grid: edit the grids and positions below, never the PNGs.
+Pixel art on a grid (plate 55 x 55 cells): edit the grids and positions below, never the PNGs.
 """
 import shutil, subprocess, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 APP = HERE.parent
-N = 69                                    # grid; squircle 55 x 55 at (7, 7): 80% of the canvas, like Apple's 824/1024
 COL = {                                   # ruche-theme tokens.json (mascot palette, brand.iconGradient, brand wood)
     "C": "#FFFFFF", "c": "#FFF7E6", "e": "#FFEDCC", "w": "#C9A46A",          # wax: rim light, fill, lower half, edge
     "H": "#FFB52E", "h": "#E07A12", "Y": "#FFE08A", "B": "#3D2410",          # honey body, shade, highlight, stripe
@@ -37,14 +36,12 @@ COMB = {(x, i) for i, xs in enumerate(_OUT) for x in xs} | {(x, 13 - i) for i, x
 COMB |= {(0, y) for y in range(4, 10)} | {(8, y) for y in range(14, 20)}
 
 
-def squircle(x0=7, size=55, r=12):
-    cells = set()
-    for y in range(size):
-        for x in range(size):
-            cx, cy = min(max(x, r - 0.5), size - r - 0.5), min(max(y, r - 0.5), size - r - 0.5)
-            if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
-                cells.add((x0 + x, x0 + y))
-    return cells
+# Apple's macOS icon grid: the shape is 824 x 824 at (100, 100) on 1024, corner radius ~185. The plate must match it
+# exactly, or macOS 26 puts the icon in a grey frame. So the plate is the pixel grid clipped by that smooth shape.
+SQ0, SQS = 7, 55                          # plate cells: 55 x 55 from (7, 7)
+K = 824 / SQS                             # output px per grid cell at 1024
+VIEW = f"{SQ0 - 100 / K:.4f} {SQ0 - 100 / K:.4f} {1024 / K:.4f} {1024 / K:.4f}"
+PLATE = {(SQ0 + x, SQ0 + y) for x in range(SQS) for y in range(SQS)}
 
 
 def flat_hex(w, h):
@@ -127,15 +124,15 @@ def draw():
 
 
 def svg(size):
-    sq = squircle()
-    top, height = 7, 55
-    bg = "".join(f'<path fill="{c}" d="{runs([p for p in sq if GRAD[min(5, (p[1] - top) * 6 // height)] == c])}"/>' for c in GRAD)
-    tex = f'<path fill="#8C3800" fill-opacity="0.09" d="{runs({p for p in sq if (p[0] % 16, p[1] % 20) in COMB})}"/>'
+    top = SQ0
+    bg = "".join(f'<path fill="{c}" d="{runs([p for p in PLATE if GRAD[min(5, (p[1] - top) * 6 // SQS)] == c])}"/>' for c in GRAD)
+    tex = f'<path fill="#8C3800" fill-opacity="0.09" d="{runs({p for p in PLATE if (p[0] % 16, p[1] % 20) in COMB})}"/>'
     px, shadow = draw()
-    sh = f'<path fill="#732900" fill-opacity="0.32" d="{runs((shadow - set(px)) & sq)}"/>'
+    sh = f'<path fill="#732900" fill-opacity="0.32" d="{runs((shadow - set(px)) & PLATE)}"/>'
     body = "".join(f'<path fill="{COL[k]}" d="{runs([p for p, v in px.items() if v == k])}"/>' for k in sorted(set(px.values())))
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {N} {N}" width="{size}" height="{size}" '
-            f'shape-rendering="crispEdges">{bg}{tex}{sh}{body}</svg>')
+    clip = f'<clipPath id="sq"><rect x="{SQ0}" y="{SQ0}" width="{SQS}" height="{SQS}" rx="{SQS * 185 / 824:.3f}"/></clipPath>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VIEW}" width="{size}" height="{size}" '
+            f'shape-rendering="crispEdges"><defs>{clip}</defs><g clip-path="url(#sq)">{bg}{tex}{sh}{body}</g></svg>')
 
 
 def png(size, dest, tmp):
