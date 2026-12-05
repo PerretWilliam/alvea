@@ -29,9 +29,9 @@ jobs:
         run: |
           V=${{ steps.v.outputs.version }}
           # DMG: the app next to an Applications link, to drag it in
-          mkdir dmg && cp -R apps/macos/Ruche.app dmg/ && ln -s /Applications dmg/Applications
-          hdiutil create -volname Ruche -srcfolder dmg -format UDZO "Ruche-$V.dmg"
-          shasum -a 256 "Ruche-$V.dmg" > SHA256SUMS
+          mkdir dmg && cp -R apps/macos/Alvea.app dmg/ && ln -s /Applications dmg/Applications
+          hdiutil create -volname Alvea -srcfolder dmg -format UDZO "Alvea-$V.dmg"
+          shasum -a 256 "Alvea-$V.dmg" > SHA256SUMS
       - name: Tag and publish
         if: steps.v.outputs.skip != 'true'
         env:
@@ -44,4 +44,4 @@ jobs:
             PREV=$(git describe --tags --abbrev=0 2>/dev/null || true)
             git log ${PREV:+$PREV..}HEAD --no-merges --format='- %s' > NOTES.md
           fi
-          gh release create "v$V" --target "$GITHUB_SHA" --notes-file NOTES.md --generate-notes --title "Ruche $V" "Ruche-$V.dmg" SHA256SUMS
+          gh release create "v$V" --target "$GITHUB_SHA" --notes-file NOTES.md --generate-notes --title "Alvéa $V" "Alvea-$V.dmg" SHA256SUMS

@@ -2,13 +2,13 @@ import Network
 import AppKit
 import Foundation
 
-/// Socket glue for MCPServer: a loopback-only TCP listener (UI/IO, not unit tested). RUCHE_PORT overrides the port.
+/// Socket glue for MCPServer: a loopback-only TCP listener (UI/IO, not unit tested). ALVEA_PORT overrides the port.
 @MainActor final class MCPHTTP {
     private static var shared: MCPHTTP?
     private let server: MCPServer
     private var listener: NWListener?
 
-    static var port: UInt16 { ProcessInfo.processInfo.environment["RUCHE_PORT"].flatMap(UInt16.init) ?? MCPServer.defaultPort }
+    static var port: UInt16 { Legacy.env("PORT").flatMap(UInt16.init) ?? MCPServer.defaultPort }
 
     /// The app icon as a 128 px PNG data: URI, for the MCP serverInfo.
     private static var icon: String? {
@@ -34,8 +34,8 @@ import Foundation
         params.requiredInterfaceType = .loopback
         guard let p = NWEndpoint.Port(rawValue: port) else { return }
         guard let l = try? NWListener(using: params, on: p) else { return retry(port) }
-        l.stateUpdateHandler = { if case .failed(let e) = $0 {   // e.g. the previous Ruche still holds the port while quitting
-            FileHandle.standardError.write(Data("Ruche MCP: port \(port): \(e)\n".utf8))
+        l.stateUpdateHandler = { if case .failed(let e) = $0 {   // e.g. the previous Alvéa still holds the port while quitting
+            FileHandle.standardError.write(Data("Alvéa MCP: port \(port): \(e)\n".utf8))
             Task { @MainActor in self.listener?.cancel(); self.retry(port) } } }
         l.newConnectionHandler = { c in Task { @MainActor in self.serve(c, Data()) } }
         l.start(queue: .main)

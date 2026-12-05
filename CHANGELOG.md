@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Ruche is now Alvéa: the name in the window, toolbar, welcome text, About and menus
+- Renamed everywhere: bundle id `fr.williamperret.alvea`, data folder `~/Library/Application Support/Alvea` (the old Ruche or Kanban folder and all settings move over at first launch), `ALVEA_DATA` / `ALVEA_PORT` (`RUCHE_DATA` / `RUCHE_PORT` still work for this version), MCP server `alvea` with its title, `Alvea.app`
+- The MCP URL and port are unchanged; re-add the server under the name `alvea` (the quick setup does it for Claude Code)
+- The fonts keep the Ruche name (Ruche Sans, Display, Mono)
+
 ## 1.0.0 — 2026-12-04
 - Kanba is now Ruche, a kanban for your AI agents: new honeycomb icon (in the menu bar too), honey theme, the name in the toolbar
 - Renamed everywhere: bundle id `fr.williamperret.ruche`, data folder `~/Library/Application Support/Ruche` (the old folder and settings move over at first launch), `RUCHE_DATA` / `RUCHE_PORT`, MCP server `ruche` with its title, version and icon

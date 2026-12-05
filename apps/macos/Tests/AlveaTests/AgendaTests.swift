@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Ruche
+@testable import Alvea
 
 @Suite struct AgendaTests {
     @Test func groupsOpenDatedCards() {

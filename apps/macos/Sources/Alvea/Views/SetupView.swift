@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Quick setup, shown at the first launch (and from the Ruche menu): connect the AIs, open at login, where the data lives.
+/// Quick setup, shown at the first launch (and from the Alvéa menu): connect the AIs, open at login, where the data lives.
 struct SetupView: View {
     @ObservedObject var store: Store
     let onDone: () -> Void
@@ -15,10 +15,10 @@ struct SetupView: View {
             VStack(alignment: .leading, spacing: 6) {
                 BrandMark(size: 22)
                 Text("Configuration rapide").font(.sans(17, .semibold)).padding(.top, 6)
-                Text("Trois réglages pour que tes agents IA travaillent dans Ruche. Tout reste modifiable plus tard.")
+                Text("Trois réglages pour que tes agents IA travaillent dans Alvéa. Tout reste modifiable plus tard.")
                     .foregroundStyle(.secondary)
             }
-            step(1, "Connecter tes IA", "Elles lisent tes tableaux et proposent des cartes via le serveur MCP intégré à Ruche.") {
+            step(1, "Connecter tes IA", "Elles lisent tes tableaux et proposent des cartes via le serveur MCP intégré à Alvéa.") {
                 HStack(spacing: 8) {
                     AgentIcon(name: "claude").frame(width: 16, height: 16)
                     Text("Claude Code")
@@ -42,8 +42,8 @@ struct SetupView: View {
                 }
                 Text(addMCP).font(.mono(11)).foregroundStyle(.tertiary).textSelection(.enabled)
             }
-            step(2, "Toujours disponible", "Fenêtre fermée, Ruche reste dans la barre des menus pour que tes IA y accèdent.") {
-                Toggle("Ouvrir Ruche à la connexion", isOn: $atLogin)
+            step(2, "Toujours disponible", "Fenêtre fermée, Alvéa reste dans la barre des menus pour que tes IA y accèdent.") {
+                Toggle("Ouvrir Alvéa à la connexion", isOn: $atLogin)
                     .onChange(of: atLogin) {
                         do { try Setup.setAtLogin(atLogin) }
                         catch { store.notify("Ouverture à la connexion impossible : \(error.localizedDescription)"); atLogin = Setup.atLogin }
@@ -63,13 +63,13 @@ struct SetupView: View {
         }
         .font(.sans(13))
         .padding(24).frame(width: 500)
-        .task { claude = await Setup.claude("mcp get ruche").map { $0 == 0 ? .on : .off } ?? .missing }
+        .task { claude = await Setup.claude("mcp get alvea").map { $0 == 0 ? .on : .off } ?? .missing }
     }
 
     private func connect() {
         claude = .checking
         Task {
-            let r = await Setup.claude("mcp add --scope user --transport http ruche \(Setup.mcpURL)")
+            let r = await Setup.claude("mcp add --scope user --transport http alvea \(Setup.mcpURL)")
             claude = r == nil ? .missing : r == 0 ? .on : .failed
         }
     }
