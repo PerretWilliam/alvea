@@ -33,10 +33,10 @@
 
 ## Install
 
-Download the latest `Alvea-X.Y.Z.dmg` from [Releases](https://github.com/PerretWilliam/ruche/releases) and drag Alvéa to Applications, or build it yourself (macOS 26+, Xcode command line tools, Swift 6):
+Download the latest `Alvea-X.Y.Z.dmg` from [Releases](https://github.com/PerretWilliam/alvea/releases) and drag Alvéa to Applications, or build it yourself (macOS 26+, Xcode command line tools, Swift 6):
 
 ```bash
-git clone https://github.com/PerretWilliam/ruche.git
+git clone https://github.com/PerretWilliam/alvea.git
 cd ruche
 just macos build
 open Alvea.app

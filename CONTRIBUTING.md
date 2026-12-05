@@ -5,7 +5,7 @@ Thanks for helping out! Small, focused pull requests are easiest to review.
 ## Setup
 
 ```bash
-git clone https://github.com/PerretWilliam/ruche.git && cd ruche
+git clone https://github.com/PerretWilliam/alvea.git && cd alvea
 cd apps/macos && swift build       # compile
 just macos build   # build and sign Alvea.app
 ```
