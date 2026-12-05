@@ -62,7 +62,7 @@ How it works: tools build a proposal (the base state plus the proposed state) in
 
 ```
 apps/macos/Sources/Alvea/   SwiftUI app (Model, Views, Components, Support)
-apps/macos/tools/make-icon.swift  regenerates Icon.icns
+apps/macos/tools/make-icon.py  regenerates Icon.icns and docs/icon.png
 apps/macos/build.sh  builds Alvea.app (version = the root VERSION file)
 CHANGELOG.md  release notes (shown in the app's About window)
 ```
