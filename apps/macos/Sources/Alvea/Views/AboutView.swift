@@ -8,7 +8,7 @@ struct AboutView: View {
     private let changelog = Bundle.main.url(forResource: "CHANGELOG", withExtension: "md")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
         .map { $0.replacingOccurrences(of: "# Changelog\n", with: "") } ?? "Le changelog est ajouté par build.sh."
-    private let repo = "PerretWilliam/ruche"
+    private let repo = "PerretWilliam/alvea"
 
     var body: some View {
         VStack(spacing: 0) {
