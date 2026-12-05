@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths: [VERSION]
+  workflow_dispatch:   # re-publish the current VERSION after its release and tag were deleted
 permissions:
   contents: write
 jobs:
