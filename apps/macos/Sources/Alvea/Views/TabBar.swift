@@ -79,13 +79,15 @@ struct TabBar: View {
     let onClose: (UUID) -> Void
     let onRename: (Board) -> Void
     let onRepo: (Board) -> Void
+    let onExport: (UUID, BoardIO.Format) -> Void
     let onNew: () -> Void
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(boards) { b in
                 TabItem(board: b, selected: b.id == selected, onSelect: { onSelect(b.id) },
-                        onClose: { onClose(b.id) }, onRename: { onRename(b) }, onRepo: { onRepo(b) })
+                        onClose: { onClose(b.id) }, onRename: { onRename(b) }, onRepo: { onRepo(b) },
+                        onExport: { onExport(b.id, $0) })
                     .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .leading)))
             }
             Button(action: onNew) { Image(systemName: "plus").font(.system(size: 12, weight: .medium)) }
@@ -102,7 +104,7 @@ struct TabBar: View {
 
 private struct TabItem: View {
     let board: Board, selected: Bool
-    let onSelect: () -> Void, onClose: () -> Void, onRename: () -> Void, onRepo: () -> Void
+    let onSelect: () -> Void, onClose: () -> Void, onRename: () -> Void, onRepo: () -> Void, onExport: (BoardIO.Format) -> Void
     @State private var hover = false
     @State private var logo: NSImage?
 
@@ -146,7 +148,7 @@ private struct TabItem: View {
             Button("Renommer…", action: onRename)
             Button(board.repo == nil ? "Lier un dépôt GitHub…" : "Dépôt GitHub (\(board.repo!))…", action: onRepo)
             if let r = board.repo { Link("Ouvrir sur GitHub", destination: GitHub.url(r)) }
-            ForEach(BoardIO.Format.allCases, id: \.self) { f in Button("Exporter en \(f.label)…") { BoardIO.export(board, as: f) } }
+            Menu("Exporter l'onglet") { ForEach(BoardIO.Format.allCases, id: \.self) { f in Button("\(f.label)…") { onExport(f) } } }
             Divider()
             Button("Fermer", action: onClose)
         }

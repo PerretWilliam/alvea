@@ -117,7 +117,7 @@ struct ContentView: View {
             HStack(spacing: 10) {
                 Button { sheet = .new } label: { Label("Nouveau tableau", systemImage: "plus").padding(.horizontal, 6) }
                     .primaryAction().keyboardShortcut("n")
-                Button { if let b = BoardIO.importBoard() { store.add(b) } } label: { Label("Importer", systemImage: "square.and.arrow.down").padding(.horizontal, 6) }
+                Button { if let t = BoardIO.importBoard() { store.add(t) } } label: { Label("Importer", systemImage: "square.and.arrow.down").padding(.horizontal, 6) }
                     .secondaryAction()
             }
             .controlSize(.large).padding(.top, 8)
@@ -131,6 +131,7 @@ struct ContentView: View {
                    onSelect: { store.selected = $0 }, onClose: { store.close($0) },
                    onRename: { b in sheet = .name(title: "Renommer le tableau", text: b.name) { store.rename(b.id, $0) } },
                    onRepo: { sheet = .repo($0) },
+                   onExport: { BoardIO.export(store.tab($0), as: $1) },
                    onNew: { sheet = .new })
             if let root = store.boards.first(where: { $0.id == store.rootID }) {
                 PhaseBar(root: root, phases: store.phases, selected: store.selected,
@@ -189,6 +190,10 @@ struct ContentView: View {
         }
     }
 
+    private func exportButtons(_ tab: [Board]) -> some View {
+        ForEach(BoardIO.Format.allCases, id: \.self) { f in Button("\(f.label)…") { BoardIO.export(tab, as: f) } }
+    }
+
     private var detailCard: Card? { detailID.flatMap { id in board.cards.first { $0.id == id } } }
 
     /// Window toolbar (the title bar space we already pay for): no separate header row.
@@ -235,8 +240,12 @@ struct ContentView: View {
                 }
                 if !store.topBoards.isEmpty {
                     Section("Ce tableau") {
-                        Menu("Exporter") {
-                            ForEach(BoardIO.Format.allCases, id: \.self) { f in Button("\(f.label)…") { BoardIO.export(board, as: f) } }
+                        let root = store.rootID
+                        if store.phases.isEmpty {
+                            Menu("Exporter") { exportButtons(store.tab(root)) }
+                        } else {   // a tab with phases: this phase, or the whole tab
+                            Menu("Exporter la phase") { exportButtons([board]) }
+                            Menu("Exporter l'onglet entier") { exportButtons(store.tab(root)) }
                         }
                         Button("Supprimer \(board.parent == nil ? "le tableau" : "la phase")…", role: .destructive) { confirmDelete = true }
                     }

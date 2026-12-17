@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+- Export a board as a clean A4 PDF report (summary, then cards column by column with priority, due date, tags, agents and notes), from the Export menu or `export_board` with `format: pdf`
+- Export the whole tab (main board and all its phases) in every format, or just the current phase: two dedicated submenus in the board menu, and "Exporter l'onglet" in a tab's context menu. JSON files keep the phases and re-import with them; CSV gets a Phase column, `export_board` a `with_phases` option
+- Error messages say "Alvéa board" instead of "Kanban board"
+
 ## 1.0.0 — 2026-12-05
 - Kanba is now Alvéa, a kanban for your AI agents: new honeycomb icon (in the menu bar too), honey theme, the name in the window, toolbar, welcome text, About and menus
 - Renamed everywhere: bundle id `fr.williamperret.alvea`, data folder `~/Library/Application Support/Alvea` (the old Ruche or Kanban folder and all settings move over at first launch), `ALVEA_DATA` / `ALVEA_PORT` (`RUCHE_DATA` / `RUCHE_PORT` still work for now), MCP server `alvea` with its title, `Alvea.app`

@@ -14,20 +14,20 @@ import Foundation
     }
 
     @Test func formats() {
-        #expect(BoardIO.Format.allCases.map(\.ext) == ["json", "csv", "md"])
-        #expect(BoardIO.Format.allCases.map(\.label) == ["JSON", "CSV", "Markdown"])
+        #expect(BoardIO.Format.allCases.map(\.ext) == ["json", "csv", "md", "pdf"])
+        #expect(BoardIO.Format.allCases.map(\.label) == ["JSON", "CSV", "Markdown", "Rapport PDF"])
         #expect(BoardIO.day(nil) == "" && BoardIO.day(Date(timeIntervalSinceReferenceDate: 0)) == "2001-01-01")
     }
 
     @Test func csv() {
-        let s = BoardIO.csv(board())
+        let s = BoardIO.csv([board()])
         #expect(s.hasPrefix("\u{FEFF}Colonne,Titre,Notes,Priorité,Échéance,Tags,Agents\r\n"))
         #expect(s.contains("\"À faire\",\"A \"\"q\"\"\",\"l1\n\nl2\",\"Haute\",\"2001-01-01\",\"x, y\",\"Claude · Opus 5.5 · Élevé; Moi\""))
         #expect(s.contains("\"Terminé\",\"B\""))
     }
 
     @Test func markdown() {
-        let s = BoardIO.markdown(board())
+        let s = BoardIO.markdown([board()])
         #expect(s.hasPrefix("# Proj\n\n## À faire\n\n- [ ] **A \"q\"** — Priorité : Haute · échéance 2001-01-01 · #x #y · agents : Claude · Opus 5.5 · Élevé, Moi\n  l1\n  l2\n"))
         #expect(s.contains("- [x] **B** — Priorité : Moyenne\n"))
     }
@@ -35,11 +35,25 @@ import Foundation
     @Test func jsonRoundTrip() throws {
         let b = board()
         let data = try BoardIO.data(b, as: .json)
-        let back = try #require(BoardIO.decode(data))
+        let back = try #require(BoardIO.decode(data)?.first)
         #expect(back.name == "Proj" && back.cards.count == 2 && back.id != b.id)
         #expect(back.cards[0].agents == b.cards[0].agents && back.cards[0].due == b.cards[0].due)
-        #expect(String(decoding: try BoardIO.data(b, as: .csv), as: UTF8.self) == BoardIO.csv(b))
-        #expect(String(decoding: try BoardIO.data(b, as: .markdown), as: UTF8.self) == BoardIO.markdown(b))
+        #expect(String(decoding: try BoardIO.data(b, as: .csv), as: UTF8.self) == BoardIO.csv([b]))
+        #expect(String(decoding: try BoardIO.data(b, as: .markdown), as: UTF8.self) == BoardIO.markdown([b]))
+        #expect(try BoardIO.data(b, as: .pdf).prefix(4) == Data("%PDF".utf8))
+    }
+
+    @Test func wholeTab() throws {
+        var ph = Board(name: "Phase 1"); ph.parent = board().id
+        ph.cards = [Card(title: "P", status: "done")]
+        let tab = [board(), ph]
+        let csv = BoardIO.csv(tab)
+        #expect(csv.hasPrefix("\u{FEFF}Phase,Colonne,") && csv.contains("\"Phase 1\",\"Terminé\",\"P\""))
+        let md = BoardIO.markdown(tab)
+        #expect(md.contains("\n## Phase 1\n\n### À faire\n") && md.contains("- [x] **P**"))
+        #expect(try BoardIO.data(tab, as: .pdf).prefix(4) == Data("%PDF".utf8))
+        let back = try #require(BoardIO.decode(BoardIO.data(tab, as: .json)))
+        #expect(back.map(\.name) == ["Proj", "Phase 1"] && back[1].parent == back[0].id && back[1].cards.count == 1)
     }
 
     @Test func decodeRejectsAndRepairs() throws {
@@ -47,6 +61,6 @@ import Foundation
         #expect(BoardIO.decode(Data(#"{"format":"other","version":1,"name":"x","columns":[{"id":"a","name":"A","color":"red"}],"cards":[]}"#.utf8)) == nil)
         #expect(BoardIO.decode(Data(#"{"format":"kanban","version":1,"name":"x","columns":[],"cards":[]}"#.utf8)) == nil)
         let orphan = #"{"format":"kanban","version":1,"name":"x","columns":[{"id":"a","name":"A","color":"red"}],"cards":[{"title":"t","status":"gone"}]}"#
-        #expect(BoardIO.decode(Data(orphan.utf8))?.cards.first?.status == "a")
+        #expect(BoardIO.decode(Data(orphan.utf8))?.first?.cards.first?.status == "a")
     }
 }

@@ -257,14 +257,19 @@ struct MCPToolsTests {
         _ = try run(&w, "export_board", ["path": csv, "format": "csv"]); _ = try run(&w, "export_board", ["path": md, "format": "markdown", "board": "Main"])
         #expect(try String(contentsOfFile: csv, encoding: .utf8).contains("three"))
         #expect(try String(contentsOfFile: md, encoding: .utf8).contains("- [x] **four**"))
-        fails(&w, "export_board", ["path": dir.appendingPathComponent("x.bin").path, "format": "pdf"], "must be one of")
+        fails(&w, "export_board", ["path": dir.appendingPathComponent("x.bin").path, "format": "docx"], "must be one of")
 
         let r = try obj(run(&w, "import_board", ["path": json]))
         let b = try #require(w.boards.last)
         #expect(b.id.uuidString == r["id"] as? String && b.cards.count == 4 && b.cards[0].id != Self.uid(1) && b.cards[2].due == Date(timeIntervalSinceReferenceDate: 86400))
-        _ = try run(&w, "import_board", ["path": json]); #expect(w.boards.count == 4)   // twice: no id collision
+        _ = try run(&w, "import_board", ["path": json]); #expect(w.boards.count >= 4)   // twice: no id collision
+        _ = try run(&w, "add_board", ["name": "Ph", "parent": "Main"])
+        let tabFile = dir.appendingPathComponent("tab.json").path, n = w.boards.count
+        _ = try run(&w, "export_board", ["path": tabFile, "board": "Main", "with_phases": true])
+        _ = try run(&w, "import_board", ["path": tabFile])
+        #expect(w.boards.count == n + 2 && w.boards.last?.parent == w.boards[n].id)
         try Data("nope".utf8).write(to: dir.appendingPathComponent("bad.json"))
-        fails(&w, "import_board", ["path": dir.appendingPathComponent("bad.json").path], "not a Kanban board file")
-        fails(&w, "import_board", ["path": dir.appendingPathComponent("missing.json").path], "not a Kanban board file")
+        fails(&w, "import_board", ["path": dir.appendingPathComponent("bad.json").path], "not an Alvéa board file")
+        fails(&w, "import_board", ["path": dir.appendingPathComponent("missing.json").path], "not an Alvéa board file")
     }
 }

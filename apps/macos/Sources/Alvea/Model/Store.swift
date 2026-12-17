@@ -212,6 +212,8 @@ struct MoveTarget: Identifiable {
         }
     }
     var phases: [Board] { boards.filter { $0.parent == rootID } }
+    /// A tab and its phases, for export.
+    func tab(_ id: UUID) -> [Board] { boards.filter { $0.id == id } + boards.filter { $0.parent == id } }
     var allTags: [String] { Array(Set(board.cards.flatMap(\.tags))).sorted() }
     var allAgents: [Agent] {   // one entry per distinct agent on the board (for the filter)
         var seen = Set<String>(); return board.cards.flatMap(\.agents).filter { seen.insert($0.key).inserted }.sorted { $0.label < $1.label }
@@ -308,7 +310,9 @@ struct MoveTarget: Identifiable {
 
     // MARK: Tabs
 
-    func add(_ board: Board) { boards.append(board); selected = board.id; notify("Tableau « \(board.name) » créé") }
+    func add(_ board: Board) { add([board]) }
+    /// A new tab: its main board first, then its phases.
+    func add(_ tab: [Board]) { boards += tab; selected = tab[0].id; notify("Tableau « \(tab[0].name) » créé") }
     /// New phase of the current tab, starting with the same columns.
     func addPhase(_ name: String) {
         guard let root = boards.first(where: { $0.id == rootID }) else { return }
