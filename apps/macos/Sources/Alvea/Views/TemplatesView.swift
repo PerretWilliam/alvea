@@ -2,7 +2,7 @@ import SwiftUI
 
 /// "New board" sheet: templates on the left, a live preview of the picked one on the right.
 struct TemplatesView: View {
-    let onPick: (Board) -> Void
+    let onPick: ([Board]) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var selectedID = Template.all[0].id
 
@@ -74,7 +74,7 @@ struct TemplatesView: View {
             HStack {
                 Spacer()
                 Button("Annuler", role: .cancel) { dismiss() }.secondaryAction().keyboardShortcut(.cancelAction)
-                Button("Créer le tableau") { onPick(template.makeBoard()); dismiss() }
+                Button("Créer le tableau") { onPick([template.makeBoard()]); dismiss() }
                     .primaryAction().keyboardShortcut(.defaultAction)
             }.controlSize(.large)
         }

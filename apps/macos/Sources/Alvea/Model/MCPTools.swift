@@ -317,15 +317,16 @@ extension Workspace {
         let b = boards[try boardIndex(a["board"] as? String)], path = NSString(string: a["path"] as? String ?? "").expandingTildeInPath
         let f = BoardIO.Format(rawValue: a["format"] as? String ?? "json")!   // enum already checked by `check`
         if FileManager.default.fileExists(atPath: path), a["overwrite"] as? Bool != true { throw MCPError("\(path) exists (pass overwrite=true)") }
-        try BoardIO.data(b, as: f).write(to: URL(fileURLWithPath: path), options: .atomic)
+        let tab = a["with_phases"] as? Bool == true ? [b] + boards.filter { $0.parent == b.id } : [b]
+        try BoardIO.data(tab, as: f).write(to: URL(fileURLWithPath: path), options: .atomic)
         return path
     }
 
     private mutating func importBoard(_ a: [String: Any]) throws -> String {
         let path = NSString(string: a["path"] as? String ?? "").expandingTildeInPath
-        guard let d = FileManager.default.contents(atPath: path), var b = BoardIO.decode(d) else { throw MCPError("not a Kanban board file") }
-        for i in b.cards.indices { b.cards[i].id = UUID() }   // fresh ids: the same file can be imported twice
-        boards.append(b)
-        return Self.json(["id": b.id.uuidString])
+        guard let d = FileManager.default.contents(atPath: path), var tab = BoardIO.decode(d) else { throw MCPError("not an Alvéa board file") }
+        for j in tab.indices { for i in tab[j].cards.indices { tab[j].cards[i].id = UUID() } }   // fresh ids: the same file can be imported twice
+        boards += tab
+        return Self.json(["id": tab[0].id.uuidString])
     }
 }

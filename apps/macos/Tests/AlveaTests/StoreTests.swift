@@ -206,6 +206,7 @@ import Foundation
         let main = s.selected
         s.addPhase("P1")
         #expect(s.board.parent == main && s.rootID == main && s.phases.map(\.name) == ["P1"] && s.toast?.text == "Phase « P1 » créée")
+        #expect(s.tab(main).map(\.name) == [s.boards.first { $0.id == main }!.name, "P1"] && s.tab(s.selected).count == 1)
         s.rename(s.selected, "P1b"); #expect(s.board.name == "P1b")
         s.rename(UUID(), "ignored")
         s.add(Board(name: "Second")); let second = s.selected
